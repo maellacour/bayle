@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The tenant session token is no longer returned in the sign-in response body; the httpOnly cookie is its only transport.
 - Third-party secrets (SMTP/Gmail/Mailgun/Backblaze credentials) are now encrypted with AES-256-GCM and a fresh random IV per value. They were encrypted with a static IV and no integrity tag, which made identical secrets recognizable in the database and ciphertexts tamperable. The api re-encrypts stored values on first start; values not yet migrated stay readable.
 - Dependency security updates: axios 1.21.0, nodemailer 10.3.1 and nanoid 3.3.20 (the root resolution pins kept axios and nanoid on vulnerable versions regardless of the workspace manifests).
+- The gateway sends the standard security headers (content-type sniffing disabled, frame embedding denied, strict transport security, referrer policy) and marks every API response `Cache-Control: no-store`.
+- Uploaded files are verified against their actual content: a script or HTML file declared as an image or PDF is now rejected, and stored files are served as plain downloads instead of letting the browser guess — and possibly execute — their type.
+- Accounting CSV exports escape cells starting with a formula character (`=`, `+`, `-`, `@`), which spreadsheet applications would otherwise evaluate when the export is opened.
+- The dev compose file binds MongoDB and the Node.js inspector ports to 127.0.0.1 instead of every network interface.
 
 ### Changed
 
