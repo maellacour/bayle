@@ -47,7 +47,7 @@
     "@tiptap/pm": "2.6.6",
     "@tiptap/react": "2.6.6",
     "@tiptap/starter-kit": "2.6.6",
-    "axios": "1.19.0",
+    "axios": "1.21.0",
     "class-variance-authority": "0.7.0",
     "clsx": "2.1.0",
     "currency-codes": "2.1.0",
