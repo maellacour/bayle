@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Generating a rent document (invoice, rent call, payment history...) now requires the tenant to belong to the caller's organization: the route accepted any tenant id, letting an authenticated user read another organization's rent documents, including the landlord's bank details and signature. From the tenant portal, a tenant can only generate documents about their own record.
+- Every pdfgenerator route other than document generation now rejects tenant sessions, which could previously list, modify or delete the documents and templates of an arbitrary organization by naming it in a header.
+- Files read, deleted or linked under the uploads volume (landlord signature, scanned documents) must now live in the caller organization's own upload folder. This closes a cross-organization file read/delete through the signature and document routes, and an arbitrary-file read where a crafted `signature` value was embedded base64 into a generated PDF.
+- Document template fields are resolved with a plain property lookup instead of compiling the stored field marker with Handlebars — a template-injection vector; the handlebars dependency is removed.
+- The tenant portal matches the signed-in email exactly (case-insensitively) instead of as an unanchored regular expression, which could match other tenants' records — across organizations — when an email contained regex characters or was a substring of another address.
+- Request bodies and query strings are stripped of MongoDB operators: the sanitization middleware was configured but never actually installed.
+- The self-hosting `docker-compose.yml` no longer falls back to publicly known default secrets (`access_token_secret`, `cipher_key`...); compose now refuses to start until real secrets are provided.
+- The Next.js image optimization endpoint (`/_next/image`) is disabled in both webapps: it is unused and affected by unauthenticated remote-code-execution advisories with no fix on the Next 14 line (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4).
+
 ### Changed
 
 - The email send log now records the outcome of each send: a failed send is logged with its error (previously it left no trace at all), the landlord members copied on the email are recorded, and each entry carries its organization. The log is indexed, the status endpoint reports the send status, and it only returns the caller's own organization's entries (it used to return everyone's). Existing entries are stamped with their organization by the api on first start.
