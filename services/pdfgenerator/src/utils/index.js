@@ -1,5 +1,23 @@
+// eslint-disable-next-line import/no-unresolved -- pure-ESM exports map, not understood by the import resolver
+import { fileTypeFromFile } from 'file-type';
 import path from 'path';
 import sfn from 'sanitize-filename';
+
+const MIME_ALIASES = {
+  'image/jpg': 'image/jpeg',
+  'image/jpe': 'image/jpeg'
+};
+
+// The upload middleware only checks the client-declared mimetype: verify
+// the actual file content matches it, or an HTML/script file declared as
+// image/png would be stored and served.
+export async function matchesDeclaredMimetype(filePath, declaredMimetype) {
+  const detected = await fileTypeFromFile(filePath);
+  if (!detected) {
+    return false;
+  }
+  return detected.mime === (MIME_ALIASES[declaredMimetype] || declaredMimetype);
+}
 
 export function sanitize(name = '') {
   return sfn(name, { replacement: '_' });

@@ -3,6 +3,7 @@ import * as s3 from '../utils/s3.js';
 import {
   caseInsensitiveExactMatch,
   isOwnedRealmKey,
+  matchesDeclaredMimetype,
   resolveTemplateMarker
 } from '../utils/index.js';
 import {
@@ -481,6 +482,10 @@ export default function () {
           throw new ServiceError('missing fields', 422);
         }
 
+        // stored content is downloaded, never rendered in the browser
+        res.setHeader('Content-Type', 'application/octet-stream');
+        res.setHeader('Content-Disposition', 'attachment');
+
         // first try to download from file system
         const filePath = path.join(UPLOADS_DIRECTORY, documentFound.url);
         if (fs.existsSync(filePath)) {
@@ -520,6 +525,18 @@ export default function () {
     '/upload',
     uploadMiddleware(),
     Middlewares.asyncWrapper(async (req, res) => {
+      if (!(await matchesDeclaredMimetype(req.file.path, req.file.mimetype))) {
+        try {
+          fs.removeSync(req.file.path);
+        } catch {
+          // the upload is rejected either way
+        }
+        logger.error(
+          `uploaded file content does not match its declared type ${req.file.mimetype}`
+        );
+        throw new ServiceError('file not supported', 422);
+      }
+
       const key = [req.body.s3Dir, req.body.fileName].join('/');
       if (s3.isEnabled(req.realm.thirdParties?.b2)) {
         try {
