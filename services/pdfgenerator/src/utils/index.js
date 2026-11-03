@@ -11,3 +11,50 @@ export function sanitizePath(filePath = '') {
     .map((element) => sfn(element, { replacement: '_' }))
     .join(path.sep);
 }
+
+// A file key belongs to the realm when its first path segment is that
+// realm's upload folder (`<sanitized name>-<realm id>`). The id suffix is
+// what anchors ownership: the name part can change when the organization
+// is renamed.
+export function isOwnedRealmKey(realm, key = '') {
+  if (!key || key.includes('..') || path.isAbsolute(key)) {
+    return false;
+  }
+  const [firstSegment] = key.split(/[\\/]/);
+  return firstSegment.endsWith(`-${String(realm._id)}`);
+}
+
+// Matches the exact value, case-insensitively. The value must be escaped:
+// used verbatim in a RegExp, an email like j.doe+a@x.com would otherwise
+// match other addresses (`.` matches any character) or break the pattern.
+export function caseInsensitiveExactMatch(value = '') {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped}$`, 'i');
+}
+
+const TEMPLATE_MARKER_REGEX =
+  /^\{\{\s*((?:[A-Za-z0-9_]+|\[\d+\])(?:\.(?:[A-Za-z0-9_]+|\[\d+\]))*)\s*\}\}$/;
+const FORBIDDEN_SEGMENTS = ['__proto__', 'constructor', 'prototype'];
+
+// Resolves a `{{path.to.value}}` field marker against the template values.
+// Markers are plain property paths (see templates/fields.json); anything
+// else resolves to '' — a marker must never be executed as a template.
+export function resolveTemplateMarker(marker, templateValues) {
+  const match = (marker || '').match(TEMPLATE_MARKER_REGEX);
+  if (!match) {
+    return '';
+  }
+  const value = match[1].split('.').reduce((acc, segment) => {
+    if (acc === null || acc === undefined) {
+      return acc;
+    }
+    if (segment.startsWith('[')) {
+      return acc[Number(segment.slice(1, -1))];
+    }
+    if (FORBIDDEN_SEGMENTS.includes(segment)) {
+      return undefined;
+    }
+    return acc[segment];
+  }, templateValues);
+  return value === null || value === undefined ? '' : String(value);
+}

@@ -1,15 +1,20 @@
 import { Collections, logger, Service } from '@bayle/common';
+import { isOwnedRealmKey, sanitize } from '../src/utils/index.js';
 import fs from 'fs-extra';
 import moment from 'moment';
 import path from 'path';
-import { sanitize } from '../src/utils/index.js';
 
 export async function getRentsData(params) {
-  const { id: tenantId, term } = params;
+  const { id: tenantId, term, organizationId } = params;
 
   let dbTenant;
   try {
-    dbTenant = await Collections.Tenant.findOne({ _id: tenantId })
+    // the realmId filter is the cross-organization boundary: callers must
+    // pass the organization they are allowed to act for
+    dbTenant = await Collections.Tenant.findOne({
+      _id: tenantId,
+      realmId: String(organizationId)
+    })
       .populate('realmId')
       .populate('leaseId')
       .populate('properties.propertyId');
@@ -29,7 +34,13 @@ export async function getRentsData(params) {
   landlord.hasAddress = !!landlord.addresses?.length;
   landlord.hasContact = !!landlord.contacts?.length;
   landlord.hasSignature = !!landlord.signature;
-  if (landlord.signature) {
+  if (landlord.signature && !isOwnedRealmKey(landlord, landlord.signature)) {
+    // never follow a signature key outside the organization's upload folder
+    logger.warn(
+      `signature key invalid or not owned by the organization: ${landlord.signature}`
+    );
+    landlord.hasSignature = false;
+  } else if (landlord.signature) {
     // Create the signature file URL for EJS templates (similar to logo)
     const { UPLOADS_DIRECTORY } = Service.getInstance().envConfig.getValues();
     const signaturePath = path.join(UPLOADS_DIRECTORY, landlord.signature);

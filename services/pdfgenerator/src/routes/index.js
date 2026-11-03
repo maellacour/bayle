@@ -11,7 +11,15 @@ export default function () {
     ),
     Middlewares.checkOrganization()
   );
-  apiRoutes.use('/templates', templates());
+  // checkOrganization lets tenant cookie sessions through without resolving
+  // req.realm: templates are for landlord members only, documents handle the
+  // tenant case themselves (invoice download from the tenant portal)
+  apiRoutes.use(
+    '/templates',
+    Middlewares.notRoles(['tenant']),
+    (req, res, next) => (req.realm ? next() : res.sendStatus(404)),
+    templates()
+  );
   apiRoutes.use('/documents', documents());
 
   const routes = express.Router();

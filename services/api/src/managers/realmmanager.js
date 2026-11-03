@@ -121,6 +121,21 @@ export async function update(req, res) {
     );
   }
 
+  // the signature must stay a key inside the organization's upload folder
+  // (`<name>-<id>/...`): the pdfgenerator joins it to the uploads directory
+  // and reads the file it points to
+  if (req.body.signature) {
+    const signature = String(req.body.signature);
+    const [firstSegment] = signature.split(/[\\/]/);
+    if (
+      signature.includes('..') ||
+      signature.startsWith('/') ||
+      !firstSegment.endsWith(`-${req.realm._id}`)
+    ) {
+      throw new ServiceError('invalid signature', 422);
+    }
+  }
+
   // retrieve the document from mongo & update it
   const previousRealm = await Collections.Realm.findOne({
     _id: req.body._id

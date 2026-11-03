@@ -1,6 +1,11 @@
 import * as pdf from '../pdf.js';
 import * as s3 from '../utils/s3.js';
 import {
+  caseInsensitiveExactMatch,
+  isOwnedRealmKey,
+  resolveTemplateMarker
+} from '../utils/index.js';
+import {
   Collections,
   Deposit,
   Format,
@@ -11,7 +16,6 @@ import {
 } from '@bayle/common';
 import express from 'express';
 import fs from 'fs-extra';
-import Handlebars from 'handlebars';
 import moment from 'moment';
 import path from 'path';
 import uploadMiddleware from '../utils/uploadmiddelware.js';
@@ -247,7 +251,8 @@ function _resolveTemplates(element, templateValues) {
   }
 
   if (element.type === 'template') {
-    const resolvedTemplate = Handlebars.compile(element.attrs.id)(
+    const resolvedTemplate = resolveTemplateMarker(
+      element.attrs.id,
       templateValues
     );
 
@@ -264,8 +269,6 @@ function _resolveTemplates(element, templateValues) {
 
     element.type = 'text';
     element.text = resolvedTemplate || ' '; // empty text node are not allowed in tiptap editor
-    // TODO check if this doesn't open XSS issues
-    element.text = element.text.replace(/&#x27;/g, "'");
     delete element.attrs;
   }
   return element;
@@ -291,11 +294,32 @@ export default function () {
   documentsApi.get(
     '/:document/:id/:term',
     Middlewares.asyncWrapper(async (req, res) => {
+      // landlord members generate documents within their organization; a
+      // tenant session may only generate documents about its own tenant
+      // record (the tenant portal downloads invoices through this route)
+      let organizationId;
+      if (req.user.role === 'tenant') {
+        const tenant = await Collections.Tenant.findOne({
+          _id: req.params.id,
+          'contacts.email': caseInsensitiveExactMatch(req.user.email)
+        }).lean();
+        if (!tenant) {
+          throw new ServiceError('tenant not found', 404);
+        }
+        organizationId = String(tenant.realmId);
+      } else {
+        if (!req.realm) {
+          throw new ServiceError('organization not found', 404);
+        }
+        organizationId = req.realm._id;
+      }
+
       try {
         logger.debug(`generate pdf file for ${JSON.stringify(req.params)}`);
         const pdfFile = await pdf.generate(req.params.document, {
           ...req.params,
-          note: req.query.note
+          note: req.query.note,
+          organizationId
         });
         return res.download(pdfFile);
       } catch (error) {
@@ -307,10 +331,18 @@ export default function () {
     })
   );
 
+  // every other document route is for landlord members only
+  documentsApi.use(Middlewares.notRoles(['tenant']), (req, res, next) => {
+    if (!req.realm) {
+      return res.sendStatus(404);
+    }
+    next();
+  });
+
   documentsApi.get(
     '/',
     Middlewares.asyncWrapper(async (req, res) => {
-      const organizationId = req.headers.organizationid;
+      const organizationId = req.realm._id;
 
       const documentsFound = await Collections.Document.find({
         realmId: organizationId
@@ -333,8 +365,10 @@ export default function () {
       }
 
       const signatureKey = decodeURIComponent(keyParam);
-      if (signatureKey.indexOf('..') !== -1) {
-        logger.error('signature key invalid containing ".."');
+      if (!isOwnedRealmKey(req.realm, signatureKey)) {
+        logger.error(
+          `signature key invalid or not owned by the organization: ${signatureKey}`
+        );
         throw new ServiceError('missing fields', 422);
       }
 
@@ -386,8 +420,10 @@ export default function () {
       }
 
       const signatureKey = decodeURIComponent(keyParam);
-      if (signatureKey.indexOf('..') !== -1) {
-        logger.error('signature key invalid containing ".."');
+      if (!isOwnedRealmKey(req.realm, signatureKey)) {
+        logger.error(
+          `signature key invalid or not owned by the organization: ${signatureKey}`
+        );
         throw new ServiceError('missing fields', 422);
       }
 
@@ -438,8 +474,10 @@ export default function () {
           throw new ServiceError('missing fields', 422);
         }
 
-        if (documentFound.url.indexOf('..') !== -1) {
-          logger.error('document url invalid containing ".."');
+        if (!isOwnedRealmKey(req.realm, documentFound.url)) {
+          logger.error(
+            `document url invalid or not owned by the organization: ${documentFound.url}`
+          );
           throw new ServiceError('missing fields', 422);
         }
 
@@ -550,6 +588,12 @@ export default function () {
       }
 
       if (documentToCreate.type === 'file') {
+        if (dataSet.url && !isOwnedRealmKey(req.realm, dataSet.url)) {
+          logger.error(
+            `document url invalid or not owned by the organization: ${dataSet.url}`
+          );
+          throw new ServiceError('invalid document url', 422);
+        }
         documentToCreate.mimeType = dataSet.mimeType || '';
         documentToCreate.expiryDate = dataSet.expiryDate || '';
         documentToCreate.url = dataSet.url || '';
@@ -567,7 +611,7 @@ export default function () {
   documentsApi.patch(
     '/',
     Middlewares.asyncWrapper(async (req, res) => {
-      const organizationId = req.headers.organizationid;
+      const organizationId = req.realm._id;
       if (!req.body._id) {
         logger.error('document id is missing');
         throw new ServiceError('missing fields', 422);
@@ -604,7 +648,7 @@ export default function () {
   documentsApi.delete(
     '/:ids',
     Middlewares.asyncWrapper(async (req, res) => {
-      const organizationId = req.headers.organizationid;
+      const organizationId = req.realm._id;
       const documentIds = req.params.ids.split(',');
 
       // fetch documents
@@ -615,7 +659,7 @@ export default function () {
 
       // delete documents from file systems
       documents.forEach((doc) => {
-        if (doc.type !== 'file' || doc.url.indexOf('..') !== -1) {
+        if (doc.type !== 'file' || !isOwnedRealmKey(req.realm, doc.url)) {
           return;
         }
         const filePath = path.join(UPLOADS_DIRECTORY, doc.url);
