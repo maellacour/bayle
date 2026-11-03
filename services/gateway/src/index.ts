@@ -10,10 +10,24 @@ import {
 import axios from 'axios';
 import cors from 'cors';
 import { createProxyMiddleware } from 'http-proxy-middleware';
+import helmet from 'helmet';
+import { IncomingMessage } from 'http';
 
 Main();
 
+// authenticated API responses must never be cached by browsers or proxies
+const noStoreOnProxyRes = (proxyRes: IncomingMessage) => {
+  proxyRes.headers['cache-control'] = 'no-store';
+};
+
 async function onStartUp(application: Express.Application) {
+  application.use(
+    helmet({
+      // the frontends rely on inline scripts/styles; a CSP set here for the
+      // whole domain would break them
+      contentSecurityPolicy: false
+    })
+  );
   exposeHealthCheck(application);
   exposeFrontends(application);
   configureCORS(application);
@@ -111,7 +125,8 @@ function exposeServices(application: Express.Application) {
       target: config.AUTHENTICATOR_URL,
       pathRewrite: { '^/api/v2/authenticator': '' },
       // forward the client IP so the authenticator can rate-limit per client
-      xfwd: true
+      xfwd: true,
+      onProxyRes: noStoreOnProxyRes
     })
   );
 
@@ -119,7 +134,8 @@ function exposeServices(application: Express.Application) {
     '/api/v2/documents',
     createProxyMiddleware({
       target: config.PDFGENERATOR_URL,
-      pathRewrite: { '^/api/v2': '' }
+      pathRewrite: { '^/api/v2': '' },
+      onProxyRes: noStoreOnProxyRes
     })
   );
 
@@ -127,7 +143,8 @@ function exposeServices(application: Express.Application) {
     '/api/v2/templates',
     createProxyMiddleware({
       target: config.PDFGENERATOR_URL,
-      pathRewrite: { '^/api/v2': '' }
+      pathRewrite: { '^/api/v2': '' },
+      onProxyRes: noStoreOnProxyRes
     })
   );
 
@@ -135,7 +152,8 @@ function exposeServices(application: Express.Application) {
     '/api/v2',
     createProxyMiddleware({
       target: config.API_URL,
-      pathRewrite: { '^/api/v2': '' }
+      pathRewrite: { '^/api/v2': '' },
+      onProxyRes: noStoreOnProxyRes
     })
   );
 
@@ -143,7 +161,8 @@ function exposeServices(application: Express.Application) {
     '/tenantapi',
     createProxyMiddleware({
       target: config.TENANTAPI_URL,
-      pathRewrite: { '^/tenantapi': '' }
+      pathRewrite: { '^/tenantapi': '' },
+      onProxyRes: noStoreOnProxyRes
     })
   );
 
