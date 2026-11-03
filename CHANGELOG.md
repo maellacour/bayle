@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Request bodies and query strings are stripped of MongoDB operators: the sanitization middleware was configured but never actually installed.
 - The self-hosting `docker-compose.yml` no longer falls back to publicly known default secrets (`access_token_secret`, `cipher_key`...); compose now refuses to start until real secrets are provided.
 - The Next.js image optimization endpoint (`/_next/image`) is disabled in both webapps: it is unused and affected by unauthenticated remote-code-execution advisories with no fix on the Next 14 line (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4).
+- Signing in to the tenant portal now requires the email address the code was sent to along with the 6-digit code. A code is valid for one email only, for five attempts, is replaced by any newer code, and expires from the session store with its five-minute lifetime — a guessed code alone no longer signs anyone in. Pending codes issued before the upgrade are invalidated: request a new one.
+- Credential endpoints (sign in and sign up, password reset, tenant sign-in code) are rate limited per client IP — 100 requests per 15 minutes; the gateway forwards the client IP to the authenticator for this.
+- Refresh tokens, session tokens, reset tokens and sign-in codes are no longer written to the logs, and their Redis entries expire with the token lifetime instead of accumulating forever.
+- The tenant session token is no longer returned in the sign-in response body; the httpOnly cookie is its only transport.
+- Third-party secrets (SMTP/Gmail/Mailgun/Backblaze credentials) are now encrypted with AES-256-GCM and a fresh random IV per value. They were encrypted with a static IV and no integrity tag, which made identical secrets recognizable in the database and ciphertexts tamperable. The api re-encrypts stored values on first start; values not yet migrated stay readable.
+- Dependency security updates: axios 1.21.0, nodemailer 10.3.1 and nanoid 3.3.20 (the root resolution pins kept axios and nanoid on vulnerable versions regardless of the workspace manifests).
 
 ### Changed
 
