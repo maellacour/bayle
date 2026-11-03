@@ -5,12 +5,15 @@ import {
   Service,
   ServiceError
 } from '@bayle/common';
+import { authRateLimiter } from '../ratelimiter.js';
 import axios from 'axios';
 import { customAlphabet } from 'nanoid';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 
 const nanoid = customAlphabet('0123456789', 6);
+const OTP_LIFETIME = 5 * 60; // 5m
+const OTP_MAX_ATTEMPTS = 5;
 
 export default function () {
   const {
@@ -23,6 +26,7 @@ export default function () {
 
   tenantRouter.post(
     '/signin',
+    authRateLimiter,
     Middlewares.asyncWrapper(async (req, res) => {
       let { email } = req.body;
       email = email?.trim().toLowerCase();
@@ -45,17 +49,24 @@ export default function () {
         return res.sendStatus(204);
       }
 
+      // the OTP is bound to the email it was requested for: one pending
+      // code per email, capped attempts, expiring with the redis key
       const otp = nanoid();
-      const now = new Date();
-      const createdAt = now.getTime();
-      const expiresAt = createdAt + 5 * 60 * 1000; // 5m
+      const createdAt = new Date().getTime();
+      const expiresAt = createdAt + OTP_LIFETIME * 1000;
       await Service.getInstance().redisClient.set(
-        otp,
-        `createdAt=${createdAt};expiresAt=${expiresAt};email=${email}`
+        `otp:${email}`,
+        JSON.stringify({
+          otp,
+          createdAt,
+          expiresAt,
+          remainingAttempts: OTP_MAX_ATTEMPTS
+        }),
+        { EX: OTP_LIFETIME }
       );
 
       logger.debug(
-        `create a new OTP ${otp} for email ${email} and domain ${req.hostname}`
+        `create a new OTP for email ${email} and domain ${req.hostname}`
       );
 
       // send email
@@ -84,7 +95,7 @@ export default function () {
     '/signout',
     Middlewares.asyncWrapper(async (req, res) => {
       const sessionToken = req.cookies.sessionToken;
-      logger.debug(`remove the session token: ${sessionToken}`);
+      logger.debug('remove the session token');
       if (!sessionToken) {
         return res.sendStatus(204);
       }
@@ -97,43 +108,63 @@ export default function () {
 
   tenantRouter.get(
     '/signedin',
+    authRateLimiter,
     Middlewares.asyncWrapper(async (req, res) => {
       const { otp } = req.query;
-      if (!otp) {
+      const email = req.query.email?.trim().toLowerCase();
+      if (!otp || !email) {
         throw new ServiceError('invalid otp', 401);
       }
 
-      const rawPayload = await Service.getInstance().redisClient.get(otp);
+      const otpKey = `otp:${email}`;
+      const rawPayload = await Service.getInstance().redisClient.get(otpKey);
       if (!rawPayload) {
-        throw new ServiceError(
-          `email not found for otp ${otp}. Code already used`,
-          401
-        );
+        logger.info(`no pending OTP for ${email}`);
+        throw new ServiceError('invalid otp', 401);
       }
-      await Service.getInstance().redisClient.del(otp);
 
-      const payload = rawPayload.split(';').reduce((acc, rawValue) => {
-        const [key, value] = rawValue.split('=');
-        if (key) {
-          acc[key] = value;
-        }
-        return acc;
-      }, {});
+      let payload;
+      try {
+        payload = JSON.parse(rawPayload);
+      } catch {
+        await Service.getInstance().redisClient.del(otpKey);
+        throw new ServiceError('invalid otp', 401);
+      }
 
       const now = new Date().getTime();
-      const expiresAt = Number(payload.expiresAt) || 0;
-      if (now > expiresAt) {
-        logger.debug(`otp ${otp} has expired`);
+      if (now > (Number(payload.expiresAt) || 0)) {
+        await Service.getInstance().redisClient.del(otpKey);
+        logger.debug(`the OTP of ${email} has expired`);
         throw new ServiceError('invalid otp', 401);
       }
 
-      const account = { email: payload.email, role: 'tenant' };
+      if (payload.otp !== otp) {
+        const remainingAttempts = (Number(payload.remainingAttempts) || 1) - 1;
+        if (remainingAttempts <= 0) {
+          await Service.getInstance().redisClient.del(otpKey);
+          logger.warn(`too many invalid OTP attempts for ${email}`);
+        } else {
+          await Service.getInstance().redisClient.set(
+            otpKey,
+            JSON.stringify({ ...payload, remainingAttempts }),
+            { KEEPTTL: true }
+          );
+        }
+        throw new ServiceError('invalid otp', 401);
+      }
+
+      await Service.getInstance().redisClient.del(otpKey);
+
+      const account = { email, role: 'tenant' };
       const sessionToken = jwt.sign({ account }, ACCESS_TOKEN_SECRET, {
         expiresIn: PRODUCTION ? '30m' : '12h'
       });
-      await Service.getInstance().redisClient.set(sessionToken, payload.email);
+      await Service.getInstance().redisClient.set(sessionToken, email, {
+        EX: PRODUCTION ? 30 * 60 : 12 * 60 * 60
+      });
+      // the httpOnly cookie is the only transport of the session token
       res.cookie('sessionToken', sessionToken, TOKEN_COOKIE_ATTRIBUTES);
-      res.json({ sessionToken });
+      res.sendStatus(204);
     })
   );
 
@@ -147,7 +178,7 @@ export default function () {
 
       const email = await Service.getInstance().redisClient.get(sessionToken);
       if (!email) {
-        logger.error(`email not found for token ${sessionToken}`);
+        logger.info('no email found for the session token');
         throw new ServiceError('invalid token', 401);
       }
 

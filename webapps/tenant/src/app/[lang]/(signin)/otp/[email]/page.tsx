@@ -51,7 +51,7 @@ export default function OTP({
       setLoading(true);
       await new Promise((res) => setTimeout(res, 1000));
       const response = await apiFetcher.get(
-        `/api/v2/authenticator/tenant/signedin?otp=${values.otp}`
+        `/api/v2/authenticator/tenant/signedin?otp=${values.otp}&email=${encodeURIComponent(email)}`
       );
       if (response.status >= 200 && response.status < 300) {
         return window.location.replace(`${getEnv('BASE_PATH')}/dashboard`);
