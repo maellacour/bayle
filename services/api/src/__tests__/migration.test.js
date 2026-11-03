@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 let dbLeases;
 let dbTenants;
+let dbRealms;
 let updateManyCalls;
 let emailUpdateCalls;
 
@@ -13,9 +14,14 @@ const loggerMock = {
   error: jest.fn()
 };
 
+const cryptoMock = {
+  decrypt: jest.fn((value) => `dec(${value})`),
+  encrypt: jest.fn((value) => `v2:enc(${value})`)
+};
+
 const Collections = {
-  // the cleanup steps of the migration iterate over these; nothing to clean here
-  Realm: { find: () => Promise.resolve([]) },
+  // the cleanup and third-party steps iterate over the realms
+  Realm: { find: () => Promise.resolve(dbRealms) },
   Property: { find: () => Promise.resolve([]) },
   Template: { find: () => Promise.resolve([]) },
   Lease: {
@@ -51,6 +57,7 @@ const Collections = {
 
 jest.unstable_mockModule('@bayle/common', () => ({
   Collections,
+  Crypto: cryptoMock,
   logger: loggerMock,
   EnvironmentConfig: class EnvironmentConfig {},
   MongoClient: { getInstance: () => ({}) }
@@ -66,6 +73,7 @@ describe('migration - tenant rent term frequency backfill', () => {
   beforeEach(() => {
     dbLeases = [];
     dbTenants = [];
+    dbRealms = [];
     updateManyCalls = [];
     emailUpdateCalls = [];
     jest.clearAllMocks();
@@ -126,6 +134,7 @@ describe('migration - email log realmId backfill', () => {
   beforeEach(() => {
     dbLeases = [];
     dbTenants = [];
+    dbRealms = [];
     updateManyCalls = [];
     emailUpdateCalls = [];
     jest.clearAllMocks();
@@ -169,5 +178,72 @@ describe('migration - email log realmId backfill', () => {
     await migratedb();
 
     expect(emailUpdateCalls).toHaveLength(0);
+  });
+});
+
+describe('migration - third-party secret re-encryption', () => {
+  const makeRealm = (thirdParties) => ({
+    thirdParties: {
+      gmail: {},
+      smtp: {},
+      mailgun: {},
+      b2: {},
+      ...thirdParties
+    },
+    set: () => {},
+    save() {
+      return Promise.resolve(this);
+    }
+  });
+
+  beforeEach(() => {
+    dbLeases = [];
+    dbTenants = [];
+    dbRealms = [];
+    updateManyCalls = [];
+    emailUpdateCalls = [];
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    expect(loggerMock.error).not.toHaveBeenCalled();
+  });
+
+  it('re-encrypts legacy secrets with the v2 cipher', async () => {
+    const realm = makeRealm({
+      gmail: { appPassword: 'legacy-gmail' },
+      b2: { keyId: 'legacy-keyid', applicationKey: 'legacy-appkey' }
+    });
+    dbRealms = [realm];
+
+    await migratedb();
+
+    expect(realm.thirdParties.gmail.appPassword).toEqual(
+      'v2:enc(dec(legacy-gmail))'
+    );
+    expect(realm.thirdParties.b2.keyId).toEqual('v2:enc(dec(legacy-keyid))');
+    expect(realm.thirdParties.b2.applicationKey).toEqual(
+      'v2:enc(dec(legacy-appkey))'
+    );
+  });
+
+  it('leaves v2 values untouched', async () => {
+    const realm = makeRealm({ smtp: { password: 'v2:already-current' } });
+    dbRealms = [realm];
+
+    await migratedb();
+
+    expect(realm.thirdParties.smtp.password).toEqual('v2:already-current');
+    expect(cryptoMock.decrypt).not.toHaveBeenCalled();
+    expect(cryptoMock.encrypt).not.toHaveBeenCalled();
+  });
+
+  it('skips realms with no stored secrets', async () => {
+    dbRealms = [makeRealm({})];
+
+    await migratedb();
+
+    expect(cryptoMock.decrypt).not.toHaveBeenCalled();
+    expect(cryptoMock.encrypt).not.toHaveBeenCalled();
   });
 });
