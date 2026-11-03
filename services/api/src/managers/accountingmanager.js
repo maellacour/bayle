@@ -1,4 +1,5 @@
 import { Collections, Deposit } from '@bayle/common';
+import { escapeFormulaChars } from '../utils/csv.js';
 import i18n from 'i18n';
 import moment from 'moment';
 import { Parser } from 'json2csv';
@@ -391,7 +392,12 @@ async function incomingTenantsAsCsv(req, res) {
       value: 'guaranty'
     }
   ];
-  const json2csv = new Parser({ fields, delimiter: ';', withBOM: true });
+  const json2csv = new Parser({
+    fields,
+    delimiter: ';',
+    withBOM: true,
+    transforms: [escapeFormulaChars]
+  });
   const csv = json2csv.parse(data);
   res.header('Content-Type', 'text/csv');
   return res.send(csv);
@@ -463,7 +469,12 @@ async function outgoingTenantsAsCsv(req, res) {
     }
   ];
 
-  const json2csv = new Parser({ fields, delimiter: ';', withBOM: true });
+  const json2csv = new Parser({
+    fields,
+    delimiter: ';',
+    withBOM: true,
+    transforms: [escapeFormulaChars]
+  });
   const csv = json2csv.parse(data);
   res.header('Content-Type', 'text/csv');
   return res.send(csv);
@@ -488,7 +499,12 @@ async function settlementsAsCsv(req, res) {
     ...months
   ];
 
-  const json2csv = new Parser({ fields, delimiter: ';', withBOM: true });
+  const json2csv = new Parser({
+    fields,
+    delimiter: ';',
+    withBOM: true,
+    transforms: [escapeFormulaChars]
+  });
   const csv = json2csv.parse(data);
   res.header('Content-Type', 'text/csv');
   return res.send(csv);
