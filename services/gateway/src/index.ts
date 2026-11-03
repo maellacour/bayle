@@ -109,7 +109,9 @@ function exposeServices(application: Express.Application) {
     '/api/v2/authenticator',
     createProxyMiddleware({
       target: config.AUTHENTICATOR_URL,
-      pathRewrite: { '^/api/v2/authenticator': '' }
+      pathRewrite: { '^/api/v2/authenticator': '' },
+      // forward the client IP so the authenticator can rate-limit per client
+      xfwd: true
     })
   );
 
