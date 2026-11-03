@@ -12,6 +12,11 @@ module.exports = nextTranslate({
   experimental: {
     externalDir: true
   },
+  // the /_next/image optimizer endpoint is unused (plain <img> everywhere)
+  // and is a recurring unauthenticated-RCE target: keep it disabled
+  images: {
+    unoptimized: true
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
     NEXT_PUBLIC_CHANGELOG_ID: changelog.id
