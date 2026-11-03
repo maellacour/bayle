@@ -13,8 +13,8 @@ services:
     command: [
         'sh',
         '-c',
-        'docker-entrypoint.sh --requirepass ${REDIS_PASSWORD:-redis_password} --loglevel warning'
-      ] # Change password in production
+        'docker-entrypoint.sh --requirepass ${REDIS_PASSWORD:?required} --loglevel warning'
+      ] # Required: generate a strong random value
     networks:
       - net
   ###############################################################################
@@ -103,11 +103,11 @@ services:
       PORT: 8000
       LOGGER_LEVEL: info
       REDIS_URL: redis://redis
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password} # Change password in production
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-access_token_secret} # Change secret in production
-      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:-refresh_token_secret} # Change secret in production
-      RESET_TOKEN_SECRET: ${RESET_TOKEN_SECRET:-reset_token_secret} # Change secret in production
-      APPCREDZ_TOKEN_SECRET: ${APPCREDZ_TOKEN_SECRET:-appcredz_token_secret} # Change secret in production
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required} # Required: generate a strong random value
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?required} # Required: generate a strong random value
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?required} # Required: generate a strong random value
+      RESET_TOKEN_SECRET: ${RESET_TOKEN_SECRET:?required} # Required: generate a strong random value
+      APPCREDZ_TOKEN_SECRET: ${APPCREDZ_TOKEN_SECRET:?required} # Required: generate a strong random value
       MONGO_URL: ${MONGO_URL:-mongodb://mongo/mredb}
       EMAILER_URL: http://emailer:8400/emailer
       SIGNUP: 'true'
@@ -135,9 +135,9 @@ services:
       PORT: 8300
       LOGGER_LEVEL: info
       MONGO_URL: ${MONGO_URL:-mongodb://mongo/mredb}
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-access_token_secret} # Change secret in production
-      CIPHER_KEY: ${CIPHER_KEY:-cipher_key} # Change key in production
-      CIPHER_IV_KEY: ${CIPHER_IV_KEY:-cipher_iv_key} # Change key in production
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?required} # Required: generate a strong random value
+      CIPHER_KEY: ${CIPHER_KEY:?required} # Required: generate a strong random value
+      CIPHER_IV_KEY: ${CIPHER_IV_KEY:?required} # Required: generate a strong random value
       UPLOAD_MAX_SIZE: 2000000000 # ~2Gb
     expose:
       - '8300'
@@ -160,9 +160,9 @@ services:
       LANDLORD_APP_URL: ${APP_PROTOCOL:-http}://${APP_DOMAIN:-localhost}${APP_PORT:+:}${APP_PORT}/landlord
       TENANT_APP_URL: ${APP_PROTOCOL:-http}://${APP_DOMAIN:-localhost}${APP_PORT:+:}${APP_PORT}/tenant
       MONGO_URL: ${MONGO_URL:-mongodb://mongo/mredb}
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-access_token_secret} # Change secret in production
-      CIPHER_KEY: ${CIPHER_KEY:-cipher_key} # Change key in production
-      CIPHER_IV_KEY: ${CIPHER_IV_KEY:-cipher_iv_key} # Change key in production
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?required} # Required: generate a strong random value
+      CIPHER_KEY: ${CIPHER_KEY:?required} # Required: generate a strong random value
+      CIPHER_IV_KEY: ${CIPHER_IV_KEY:?required} # Required: generate a strong random value
       PDFGENERATOR_URL: http://pdfgenerator:8300/pdfgenerator
       #########################################
       # Email service configuration
@@ -214,9 +214,9 @@ services:
       EMAILER_URL: http://emailer:8400/emailer
       PDFGENERATOR_URL: http://pdfgenerator:8300/pdfgenerator
       RESTORE_DB: 'false'
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-access_token_secret} # Change secret in production
-      CIPHER_KEY: ${CIPHER_KEY:-cipher_key} # Change key in production
-      CIPHER_IV_KEY: ${CIPHER_IV_KEY:-cipher_iv_key} # Change key in production
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?required} # Required: generate a strong random value
+      CIPHER_KEY: ${CIPHER_KEY:?required} # Required: generate a strong random value
+      CIPHER_IV_KEY: ${CIPHER_IV_KEY:?required} # Required: generate a strong random value
     expose:
       - '8200'
     networks:
@@ -239,7 +239,7 @@ services:
       PORT: 8250
       LOGGER_LEVEL: info
       MONGO_URL: ${MONGO_URL:-mongodb://mongo/mredb}
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:-access_token_secret} # Change secret in production
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?required} # Required: generate a strong random value
     expose:
       - '8250'
     networks:
