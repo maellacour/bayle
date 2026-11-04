@@ -71,6 +71,12 @@ const app = express();
 app.use(express.json());
 app.use((req, res, next) => {
   req.rawLocale = { code: 'en' };
+  req.cookies = Object.fromEntries(
+    (req.headers.cookie || '')
+      .split(';')
+      .filter(Boolean)
+      .map((cookie) => cookie.trim().split('='))
+  );
   next();
 });
 app.use(tenantRouter());
@@ -191,5 +197,51 @@ describe('tenant OTP sign in', () => {
 
     expect(res.status).toBe(401);
     expect(redisStore.has(OTP_KEY)).toBe(false);
+  });
+});
+
+describe('tenant session check and sign out', () => {
+  beforeEach(() => {
+    redisStore = new Map();
+    redisSetCalls = [];
+    dbTenants = [{ _id: 'tenant-1' }];
+    jest.clearAllMocks();
+  });
+
+  it('returns the email of a live session', async () => {
+    redisStore.set('session-token', 'tenant@example.com');
+
+    const res = await request(app)
+      .get('/session')
+      .set('Cookie', 'sessionToken=session-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ email: 'tenant@example.com' });
+  });
+
+  it('rejects a missing or revoked session', async () => {
+    const missing = await request(app).get('/session');
+    expect(missing.status).toBe(401);
+
+    const revoked = await request(app)
+      .get('/session')
+      .set('Cookie', 'sessionToken=revoked-token');
+    expect(revoked.status).toBe(401);
+  });
+
+  it('revokes the session on sign out', async () => {
+    redisStore.set('session-token', 'tenant@example.com');
+
+    const res = await request(app)
+      .delete('/signout')
+      .set('Cookie', 'sessionToken=session-token');
+
+    expect(res.status).toBe(204);
+    expect(redisStore.has('session-token')).toBe(false);
+  });
+
+  it('accepts a sign out without a session', async () => {
+    const res = await request(app).delete('/signout');
+    expect(res.status).toBe(204);
   });
 });
