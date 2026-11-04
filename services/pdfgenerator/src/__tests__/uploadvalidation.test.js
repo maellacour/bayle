@@ -1,5 +1,9 @@
+import {
+  matchesDeclaredMimetype,
+  sanitize,
+  sanitizePath
+} from '../utils/index.js';
 import fs from 'fs';
-import { matchesDeclaredMimetype } from '../utils/index.js';
 import os from 'os';
 import path from 'path';
 
@@ -53,5 +57,17 @@ describe('matchesDeclaredMimetype', () => {
         'application/pdf'
       )
     ).toBe(false);
+  });
+});
+
+describe('file name sanitization', () => {
+  it('neutralizes traversal in file names', () => {
+    expect(sanitize('../../etc/passwd')).not.toContain('/');
+    expect(sanitize('..')).toEqual('_');
+  });
+
+  it('sanitizes each path segment but keeps the separators', () => {
+    expect(sanitizePath('a/../b')).toEqual('a/_/b');
+    expect(sanitizePath('folder/file.png')).toEqual('folder/file.png');
   });
 });
