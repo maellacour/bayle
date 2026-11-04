@@ -9,6 +9,11 @@ export default {
 
   coverageReporters: ['text', 'json-summary', 'lcov'],
 
+  // the service entrypoint boots express and connects to mongo/redis at
+  // import time, and the chromium engine needs a real browser: both are
+  // exercised by the e2e stack, not by unit tests
+  coveragePathIgnorePatterns: ['/node_modules/', 'src/index.js', 'src/engine/'],
+
   // An array of glob patterns indicating a set of files for which coverage information should be collected
   collectCoverageFrom: ['./src/**/*.js'],
 

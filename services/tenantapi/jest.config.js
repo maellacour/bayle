@@ -9,6 +9,10 @@ export default {
 
   coverageReporters: ['text', 'json-summary', 'lcov'],
 
+  // the service entrypoint boots express and connects to mongo at import
+  // time: it is exercised by the e2e stack, not by unit tests
+  coveragePathIgnorePatterns: ['/node_modules/', 'dist/index.js'],
+
   // The tests run against the compiled output (TypeScript sources)
   collectCoverageFrom: ['./dist/**/*.js'],
 

@@ -9,6 +9,10 @@ export default {
 
   coverageReporters: ['text', 'json-summary', 'lcov'],
 
+  // the service bootstrap and the mongo/redis clients hold live
+  // connections: they are exercised by the e2e stack, not by unit tests
+  coveragePathIgnorePatterns: ['/node_modules/', 'dist/utils/service.js', 'dist/utils/mongoclient.js', 'dist/utils/redisclient.js'],
+
   // An array of glob patterns indicating a set of files for which coverage information should be collected.
   // The suite runs against the compiled output (dist), like the api tests do.
   collectCoverageFrom: ['./dist/utils/**/*.js'],
