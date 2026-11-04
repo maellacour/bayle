@@ -148,4 +148,70 @@ describe('realm update third-party secrets', () => {
       { clientId: 'app-2', clientSecret: 'fresh', role: 'renter' }
     ]);
   });
+
+  it('encrypts changed gmail, mailgun and b2 secrets and keeps unchanged ones', async () => {
+    previousRealm = {
+      toObject: () => ({
+        _id: 'realm-a',
+        name: 'Org',
+        members,
+        applications: [],
+        thirdParties: {}
+      }),
+      thirdParties: {
+        gmail: { appPassword: 'enc(old-gmail)' },
+        mailgun: { apiKey: 'enc(old-mg)' },
+        b2: { keyId: 'enc(old-id)', applicationKey: 'enc(old-key)' }
+      },
+      set: jest.fn(),
+      save: jest.fn(async () => ({ thirdParties: {}, applications: [] }))
+    };
+
+    await update(
+      makeReq({
+        thirdParties: {
+          gmail: { appPassword: 'new-gmail', appPasswordUpdated: true },
+          mailgun: { apiKey: 'enc(old-mg)', apiKeyUpdated: false },
+          b2: {
+            keyId: 'new-id',
+            keyIdUpdated: true,
+            applicationKey: 'enc(old-key)',
+            applicationKeyUpdated: false
+          }
+        }
+      }),
+      makeRes()
+    );
+
+    const [storedRealm] = previousRealm.set.mock.calls[0];
+    expect(storedRealm.thirdParties.gmail.appPassword).toEqual(
+      'enc(new-gmail)'
+    );
+    expect(storedRealm.thirdParties.mailgun.apiKey).toEqual('enc(old-mg)');
+    expect(storedRealm.thirdParties.b2.keyId).toEqual('enc(new-id)');
+    expect(storedRealm.thirdParties.b2.applicationKey).toEqual('enc(old-key)');
+  });
+
+  it('stamps members with their account name and registration status', async () => {
+    const req = makeReq({
+      members: [
+        { email: 'landlord@a.com', role: 'administrator' },
+        { email: 'invited@a.com', role: 'renter' }
+      ]
+    });
+
+    await update(req, makeRes());
+
+    const [storedRealm] = previousRealm.set.mock.calls[0];
+    // landlord@a.com has an account (mocked Account.find), invited@a.com does not
+    expect(storedRealm.members).toEqual([
+      {
+        email: 'landlord@a.com',
+        role: 'administrator',
+        name: 'Jane Doe',
+        registered: true
+      },
+      { email: 'invited@a.com', role: 'renter', name: '', registered: false }
+    ]);
+  });
 });
