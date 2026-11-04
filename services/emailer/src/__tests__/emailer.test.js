@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 let savedEmails;
 let failSaves;
 let sendEmailMock;
+let findCalls = [];
 
 jest.unstable_mockModule('@bayle/common', () => ({
   Collections: {
@@ -16,6 +17,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
         }
         savedEmails.push(this.doc);
         return Promise.resolve(this.doc);
+      }
+      static find(query, projection, options) {
+        findCalls.push({ query, projection, options });
+        return { lean: async () => [] };
       }
     }
   },
@@ -111,5 +116,32 @@ describe('send email log', () => {
 
     expect(results).toHaveLength(1);
     expect(savedEmails).toHaveLength(0);
+  });
+});
+
+describe('email status log', () => {
+  beforeEach(() => {
+    findCalls = [];
+  });
+
+  // regression: the status query returned every organization's email log
+  // and never reported the send status
+  it('scopes the query to the organization and reports the status', async () => {
+    const results = await Emailer.status(
+      'realm-1',
+      null,
+      2024010100,
+      2024020100
+    );
+
+    expect(findCalls).toHaveLength(1);
+    expect(findCalls[0].query.realmId).toEqual('realm-1');
+    expect(findCalls[0].query.$and).toEqual([
+      { 'params.term': { $gte: 2024010100 } },
+      { 'params.term': { $lte: 2024020100 } }
+    ]);
+    expect(findCalls[0].projection.status).toBe(true);
+    expect(findCalls[0].projection.errorMessage).toBe(true);
+    expect(results).toEqual([]);
   });
 });

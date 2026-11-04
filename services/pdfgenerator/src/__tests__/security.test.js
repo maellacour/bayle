@@ -104,6 +104,39 @@ describe('getRentsData organization scoping', () => {
     expect(landlord.hasSignature).toBe(false);
     expect(landlord.signatureUrl).toBeUndefined();
   });
+
+  // company name for companies, organization name otherwise - was the
+  // first contact's name for individuals
+  it('names an individual landlord by the organization name', async () => {
+    dbTenant = makeDbTenant({
+      ...makeLandlord(undefined),
+      contacts: [{ name: 'Jane Doe' }]
+    });
+
+    const { landlord } = await getRentsData({
+      id: 'tenant-1',
+      term: '2024030100',
+      organizationId: 'realm-a'
+    });
+
+    expect(landlord.name).toEqual('Our Organization');
+  });
+
+  it('names a company landlord by the company name', async () => {
+    dbTenant = makeDbTenant({
+      ...makeLandlord(undefined),
+      isCompany: true,
+      companyInfo: { name: 'ACME Corp' }
+    });
+
+    const { landlord } = await getRentsData({
+      id: 'tenant-1',
+      term: '2024030100',
+      organizationId: 'realm-a'
+    });
+
+    expect(landlord.name).toEqual('ACME Corp');
+  });
 });
 
 describe('isOwnedRealmKey', () => {
