@@ -7,7 +7,7 @@ import {
 import { headers } from 'next/headers';
 
 export default async function getTranslation() {
-  const pathname = headers().get('x-path') || '';
+  const pathname = (await headers()).get('x-path') || '';
   const locale = getLocaleFromPathname(pathname) || DEFAULT_LOCALE;
   const messages = await fetchMessages(locale);
   return {

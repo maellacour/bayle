@@ -7,7 +7,7 @@
   "private": true,
   "dependencies": {
     "moment": "2.29.4",
-    "next": "14.2.35"
+    "next": "15.5.29"
   },
   "scripts": {
     "lint": "eslint .",

@@ -31,13 +31,14 @@ const roboto = Roboto({
 });
 
 export default async function RootLayout({
-  params: { lang },
+  params,
   children
 }: {
-  params: { lang: Locale };
+  params: Promise<{ lang: Locale }>;
   children: ReactNode;
 }) {
   noStore(); // Opt into dynamic rendering
+  const { lang } = await params;
 
   return (
     <html lang={lang} translate="no" className="overscroll-none">
