@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Uploaded files are verified against their actual content: a script or HTML file declared as an image or PDF is now rejected, and stored files are served as plain downloads instead of letting the browser guess — and possibly execute — their type.
 - Accounting CSV exports escape cells starting with a formula character (`=`, `+`, `-`, `@`), which spreadsheet applications would otherwise evaluate when the export is opened.
 - The dev compose file binds MongoDB and the Node.js inspector ports to 127.0.0.1 instead of every network interface.
+- A member could move one of their organization's properties, tenants or not-yet-used leases into another organization, by naming it in the update request. Updates now always keep the record in the member's own organization.
+- Passwords set on sign up or password reset must now have at least 8 characters, with an uppercase letter, a lowercase letter and a digit. Existing passwords keep working; a password rejected on reset does not use up the reset link.
 
 ### Changed
 
@@ -40,6 +42,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reminder emails could address an individual landlord as "undefined Jane Doe": the legal structure prefix was shown whenever company information existed on the organization — and saving Settings > Billing created it even for individuals. The prefix now only shows for companies with a legal structure set, and the billing form no longer creates company information for individuals.
 - The header of PDF documents never listed the landlord's contact phones and email (broken loop over the contacts).
 - The legal representative never appeared in the company signature of PDF documents (field name typo).
+- Creating a company organization (first access) did not save its company details: the company name, legal form, identification numbers and capital were dropped, so the organization was stored as a company without them. Its documents and emails then showed an empty landlord name, and its rent documents and final reminder emails could not be generated. New organizations now save the details. **If your organization is a company, open Settings > Landlord and save it once**; until then, documents use the organization name.
+- A failed email showed on the rents page as a document sent. Failed sends are now left out of the sent documents.
+
+## [2.4.1] - 2026-10-13
 
 ### Changed
 
