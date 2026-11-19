@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The email send log now records the outcome of each send: a failed send is logged with its error (previously it left no trace at all), the landlord members copied on the email are recorded, and each entry carries its organization. The log is indexed, the status endpoint reports the send status, and it only returns the caller's own organization's entries (it used to return everyone's). Existing entries are stamped with their organization by the api on first start.
 - Individual landlords are now named by their organization name on PDF documents and emails; it used to be the first contact's name. Companies keep the company name.
 - Dependency updates with security fixes: next 14.2.35, mongoose 6.13.12, multer 2.5.0.
+- The landlord and tenant webapps now run on Next.js 15.5.29: the Next.js 14 line no longer receives security fixes. The tenant app moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
 
 ### Fixed
 
