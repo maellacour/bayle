@@ -241,21 +241,35 @@ describe('password reset', () => {
     expect(axiosPost).not.toHaveBeenCalled();
   });
 
+  // the policy is checked before the reset token is consumed: a rejected
+  // password must not burn the reset link
+  it('rejects a weak password and keeps the reset token usable', async () => {
+    redisStore.set('reset-token', 'landlord@a.com');
+
+    const res = await request(app)
+      .patch('/resetpassword')
+      .send({ resetToken: 'reset-token', password: 'weakpass' });
+
+    expect(res.status).toBe(400);
+    expect(savedAccounts).toHaveLength(0);
+    expect(redisStore.has('reset-token')).toBe(true);
+  });
+
   it('consumes the reset token on use', async () => {
     redisStore.set('reset-token', 'landlord@a.com');
 
     const res = await request(app)
       .patch('/resetpassword')
-      .send({ resetToken: 'reset-token', password: 'new-password' });
+      .send({ resetToken: 'reset-token', password: 'New-passw0rd' });
 
     expect(res.status).toBe(200);
-    expect(savedAccounts[0].password).toEqual('new-password');
+    expect(savedAccounts[0].password).toEqual('New-passw0rd');
     expect(redisStore.has('reset-token')).toBe(false);
 
     // a second use of the same token is rejected
     const replay = await request(app)
       .patch('/resetpassword')
-      .send({ resetToken: 'reset-token', password: 'other' });
+      .send({ resetToken: 'reset-token', password: 'Other-passw0rd' });
     expect(replay.status).toBe(403);
   });
 });
@@ -273,11 +287,30 @@ describe('sign up', () => {
       firstname: 'Jane',
       lastname: 'Doe',
       email: 'landlord@a.com',
-      password: 'pwd'
+      password: 'Str0ng-pass'
     });
 
     // no account enumeration through the status code
     expect(res.status).toBe(201);
+    expect(createdAccounts).toHaveLength(0);
+  });
+
+  // regression: any non-empty password was accepted
+  it('rejects a weak password without creating the account', async () => {
+    for (const password of [
+      'short1A',
+      'alllowercase1',
+      'ALLUPPERCASE1',
+      'NoDigitsHere'
+    ]) {
+      const res = await request(app).post('/signup').send({
+        firstname: 'John',
+        lastname: 'Doe',
+        email: 'new@a.com',
+        password
+      });
+      expect(res.status).toBe(400);
+    }
     expect(createdAccounts).toHaveLength(0);
   });
 
@@ -286,7 +319,7 @@ describe('sign up', () => {
       firstname: 'John',
       lastname: 'Doe',
       email: 'new@a.com',
-      password: 'pwd'
+      password: 'Str0ng-pass'
     });
 
     expect(res.status).toBe(201);

@@ -2,7 +2,7 @@
   "firstName": "Jane",
   "lastName": "Doe",
   "email": "janedoe@test.com",
-  "password": "test1234",
+  "password": "Test1234",
   "locale": "fr-FR",
   "currency": "EUR",
   "orgName": "Les biens de Jane",

@@ -10,6 +10,7 @@ import axios from 'axios';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import express from 'express';
+import { isStrongPassword } from '../password.js';
 import jwt from 'jsonwebtoken';
 import locale from 'locale';
 
@@ -220,6 +221,9 @@ export default function () {
         ) {
           throw new ServiceError('missing fields', 422);
         }
+        if (!isStrongPassword(password)) {
+          throw new ServiceError('weak password', 400);
+        }
         const existingAccount = await Collections.Account.findOne({
           email: email.toLowerCase()
         });
@@ -394,6 +398,12 @@ export default function () {
           .some((el) => !!el === false)
       ) {
         throw new ServiceError('missing fields', 422);
+      }
+
+      // checked before the reset token is consumed: a rejected password must
+      // not burn the reset link
+      if (!isStrongPassword(password)) {
+        throw new ServiceError('weak password', 400);
       }
 
       const email = await Service.getInstance().redisClient.get(resetToken);

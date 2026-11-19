@@ -2,6 +2,7 @@ import * as Yup from 'yup';
 import { Form, Formik } from 'formik';
 import React, { useContext } from 'react';
 import Link from '../../components/Link';
+import { passwordSchema } from '../../utils/password';
 import SignInUpLayout from '../../components/SignInUpLayout';
 import { StoreContext } from '../../store';
 import { SubmitButton } from '../../components/formfields';
@@ -15,17 +16,17 @@ const initialValues = {
   confirmationPassword: ''
 };
 
-const validationSchema = Yup.object().shape({
-  password: Yup.string().required(),
-  confirmationPassword: Yup.string()
-    .required()
-    .oneOf([Yup.ref('password'), null], 'Passwords must match') // TODO translate this
-});
-
 export default function ResetPassword() {
   const { t } = useTranslation('common');
   const store = useContext(StoreContext);
   const router = useRouter();
+
+  const validationSchema = Yup.object().shape({
+    password: passwordSchema(t),
+    confirmationPassword: Yup.string()
+      .required()
+      .oneOf([Yup.ref('password'), null], 'Passwords must match') // TODO translate this
+  });
 
   const { resetToken } = router.query;
 
@@ -36,6 +37,13 @@ export default function ResetPassword() {
         switch (status) {
           case 422:
             toast.error(t('Some fields are missing'));
+            return;
+          case 400:
+            toast.error(
+              t(
+                'Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit'
+              )
+            );
             return;
           case 403:
             toast.error(t('Invalid reset link'));

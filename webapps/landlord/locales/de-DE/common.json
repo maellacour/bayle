@@ -589,5 +589,6 @@
   "Fixed": "Behoben",
   "Removed": "Entfernt",
   "Security": "Sicherheit",
-  "Deprecated": "Veraltet"
+  "Deprecated": "Veraltet",
+  "Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit": "Verwenden Sie mindestens 8 Zeichen, darunter einen Großbuchstaben, einen Kleinbuchstaben und eine Ziffer"
 }
