@@ -157,6 +157,11 @@ async function _getEmailStatus(
     });
     logger.debug(response.data);
     return response.data.reduce((acc, status) => {
+      // a failed send is logged too: it must not show as a document sent
+      // (records without status predate the send log rework and were sent)
+      if (status.status === 'failed') {
+        return acc;
+      }
       const data = {
         sentTo: status.sentTo,
         sentDate: status.sentDate

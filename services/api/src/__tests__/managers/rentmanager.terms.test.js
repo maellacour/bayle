@@ -220,6 +220,45 @@ describe('rentmanager.all', () => {
     );
   });
 
+  // regression: the send log records failed sends with status 'failed'; they
+  // were counted as documents sent
+  it('ignores the failed sends of the emailer activity', async () => {
+    dbTenants = [buildTenant({ id: 'tenant-1' })];
+    emailerResponse = [
+      {
+        recordId: 'tenant-1',
+        templateName: 'rentcall_reminder',
+        sentTo: 'a@b.c',
+        sentDate: '2026-03-15',
+        status: 'failed',
+        errorMessage: 'smtp down'
+      },
+      {
+        recordId: 'tenant-1',
+        templateName: 'rentcall',
+        sentTo: 'a@b.c',
+        sentDate: '2026-03-02',
+        status: 'sent'
+      },
+      {
+        // logged before the status field existed
+        recordId: 'tenant-1',
+        templateName: 'invoice',
+        sentTo: 'a@b.c',
+        sentDate: '2026-03-01'
+      }
+    ];
+
+    const res = { json: jest.fn() };
+    await RentManager.all(req({ year: '2026', month: '03' }), res);
+
+    const [rent] = res.json.mock.calls[0][0].rents;
+    expect(rent.emailStatus.status.rentcall_reminder).toBe(false);
+    expect(rent.emailStatus.count.rentcall_reminder).toBe(0);
+    expect(rent.emailStatus.count.rentcall).toBe(1);
+    expect(rent.emailStatus.count.invoice).toBe(1);
+  });
+
   it('defaults to the current month when none is requested', async () => {
     const res = { json: jest.fn() };
     await RentManager.all(req(), res);
