@@ -48,7 +48,8 @@ export async function update(req, res) {
       realmId: realm._id,
       _id: property._id
     },
-    property,
+    // a realmId in the body would move the property to another organization
+    { ...property, realmId: realm._id },
     { new: true }
   ).lean();
 

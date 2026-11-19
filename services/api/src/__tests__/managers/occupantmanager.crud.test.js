@@ -288,6 +288,35 @@ describe('occupantmanager.update', () => {
     ).rejects.toMatchObject({ statusCode: 404 });
   });
 
+  // regression: the update document spread the raw body, so its realmId
+  // moved the tenant to another organization
+  it('keeps the tenant in the caller realm', async () => {
+    originalTenant = storedTenant();
+
+    await OccupantManager.update(
+      makeReq({
+        params: { id: TENANT_ID },
+        body: {
+          name: 'Alice',
+          realmId: 'evil-realm',
+          beginDate: '01/01/2026',
+          endDate: '31/12/2026',
+          properties: [
+            {
+              propertyId: PROPERTY_ID,
+              rent: 500,
+              entryDate: '01/01/2026',
+              exitDate: '31/12/2026'
+            }
+          ]
+        }
+      }),
+      makeRes()
+    );
+
+    expect(updatedTenant.realmId).toBe(REALM_ID);
+  });
+
   it('keeps the stored documents and applies vat and discount overrides', async () => {
     originalTenant = storedTenant();
 

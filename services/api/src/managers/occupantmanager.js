@@ -370,7 +370,8 @@ export async function update(req, res) {
       realmId: realm._id,
       _id: occupantId
     },
-    newOccupant
+    // a realmId in the body would move the tenant to another organization
+    { ...newOccupant, realmId: realm._id }
   );
 
   const newOccupants = await _fetchTenants(req.realm._id, newOccupant._id);

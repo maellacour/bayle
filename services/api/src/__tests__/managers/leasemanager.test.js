@@ -212,6 +212,23 @@ describe('leasemanager', () => {
       expect(lease.usedByTenants).toEqual(false);
     });
 
+    // regression: for an unused lease the raw body was the update document,
+    // so its realmId moved the lease to another organization
+    it('keeps an unused lease in the caller realm', async () => {
+      dbUpdatedLease = { _id: 'lease-1', name: '369' };
+
+      await LeaseManager.update(
+        makeReq({
+          body: { _id: 'lease-1', name: '369', realmId: 'evil-realm' }
+        }),
+        makeRes()
+      );
+
+      const { filter, update } = leaseFindOneAndUpdateCalls[0];
+      expect(filter.realmId).toEqual(REALM_ID);
+      expect(update.realmId).toEqual(REALM_ID);
+    });
+
     it('only updates the harmless fields of a lease in use', async () => {
       dbTenants = [{ leaseId: 'lease-1' }];
       dbUpdatedLease = { _id: 'lease-1', name: 'Renamed' };

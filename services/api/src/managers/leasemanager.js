@@ -65,7 +65,8 @@ export async function update(req, res) {
           renewable: lease.renewable ?? dbLease.renewable,
           stepperMode: lease.stepperMode ?? dbLease.stepperMode
         }
-      : lease,
+      : // a realmId in the body would move the lease to another organization
+        { ...lease, realmId: realm._id },
     { new: true }
   ).lean();
 

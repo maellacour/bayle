@@ -200,6 +200,9 @@ describe('propertymanager', () => {
         _id: 'prop-1'
       });
       expect(propertyFindOneAndUpdateCalls[0].options).toEqual({ new: true });
+      // regression: the raw body was the update document, so its realmId
+      // moved the property to another organization
+      expect(propertyFindOneAndUpdateCalls[0].update.realmId).toEqual(REALM_ID);
       const [property] = res.json.mock.calls[0];
       expect(property).toMatchObject({
         _id: 'prop-1',
