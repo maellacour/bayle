@@ -6,7 +6,11 @@ import {
   updateOrganization
 } from '../../utils/restcalls';
 import { Form, Formik } from 'formik';
-import { mergeOrganization, updateStoreOrganization } from './utils';
+import {
+  mergeOrganization,
+  toOrganizationPart,
+  updateStoreOrganization
+} from './utils';
 import {
   NumberField,
   RadioField,
@@ -243,7 +247,7 @@ export default function LandlordForm({ organization, firstAccess }) {
 
       if (firstAccess) {
         const createdOrgpanization = {
-          ...landlord,
+          ...toOrganizationPart(landlord),
           signature: signatureKey,
           members: [
             {
@@ -267,24 +271,9 @@ export default function LandlordForm({ organization, firstAccess }) {
         );
       } else {
         const updatedOrgPart = {
-          name: landlord.name,
-          isCompany: landlord.isCompany === 'true',
-          currency: landlord.currency,
-          locale: landlord.locale,
+          ...toOrganizationPart(landlord, organization.companyInfo),
           signature: signatureKey
         };
-
-        if (updatedOrgPart.isCompany) {
-          updatedOrgPart.companyInfo = {
-            ...(organization.companyInfo || {}),
-            name: landlord.company,
-            ein: landlord.ein,
-            dos: landlord.dos,
-            legalRepresentative: landlord.legalRepresentative,
-            legalStructure: landlord.legalStructure,
-            capital: landlord.capital
-          };
-        }
 
         const savedOrganization = await mutateUpdateOrganization.mutateAsync({
           store,

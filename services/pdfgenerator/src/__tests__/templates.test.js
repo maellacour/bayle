@@ -67,3 +67,29 @@ describe('pdf owner/manager signature', () => {
     expect(html).toContain('Our Organization');
   });
 });
+
+describe('pdf footer', () => {
+  const footer = (landlord) =>
+    render('partials/footer.ejs', {
+      landlord,
+      _: { ..._, formatNumber: (value) => String(value) }
+    });
+
+  it('renders the company details of a company landlord', async () => {
+    const html = await footer({
+      isCompany: true,
+      name: 'ACME SARL',
+      companyInfo: { legalStructure: 'SARL', ein: '123 456 789' }
+    });
+
+    expect(html).toContain('ACME SARL, SARL - EIN: 123 456 789');
+  });
+
+  // regression: companies created at first access had no companyInfo; the
+  // data builder now provides an empty one so the footer renders
+  it('renders for a company whose details were never saved', async () => {
+    await expect(
+      footer({ isCompany: true, name: 'Our Organization', companyInfo: {} })
+    ).resolves.toContain('Our Organization');
+  });
+});

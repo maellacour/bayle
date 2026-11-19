@@ -11,6 +11,32 @@ export function updateStoreOrganization(store, updatedOrganization) {
   setOrganizationId(updatedOrganization._id);
 }
 
+// Maps the landlord form values to the organization shape the api stores:
+// the company fields are nested under companyInfo (a flat `company` or `ein`
+// is dropped by the schema) and isCompany is a real boolean.
+export function toOrganizationPart(landlord, existingCompanyInfo) {
+  const orgPart = {
+    name: landlord.name,
+    isCompany: landlord.isCompany === 'true',
+    currency: landlord.currency,
+    locale: landlord.locale
+  };
+
+  if (orgPart.isCompany) {
+    orgPart.companyInfo = {
+      ...(existingCompanyInfo || {}),
+      name: landlord.company,
+      ein: landlord.ein,
+      dos: landlord.dos,
+      legalRepresentative: landlord.legalRepresentative,
+      legalStructure: landlord.legalStructure,
+      capital: landlord.capital
+    };
+  }
+
+  return orgPart;
+}
+
 export function mergeOrganization(organization = {}, orgPart) {
   const gmail = organization.thirdParties?.gmail
     ? {

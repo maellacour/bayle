@@ -48,6 +48,24 @@ describe('invoice email data - landlord name', () => {
     expect(landlord.name).toEqual('Our Organization');
   });
 
+  // regression: companies created at first access had no companyInfo, so
+  // the name came out empty and templates reading companyInfo crashed
+  it('falls back to the organization name for a company without details', async () => {
+    dbTenant = makeDbTenant({
+      name: 'Our Organization',
+      isCompany: true,
+      contacts: [{ name: 'Jane Doe' }],
+      addresses: [],
+      members: []
+    });
+
+    const { landlord } = await Invoice.get('tenant-1', { term: '2024030100' });
+
+    expect(landlord.name).toEqual('Our Organization');
+    expect(landlord.companyInfo).toEqual({});
+    expect(landlord.hasCompanyInfo).toBe(false);
+  });
+
   it('uses the company name for a company landlord', async () => {
     dbTenant = makeDbTenant({
       name: 'Our Organization',

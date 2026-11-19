@@ -85,6 +85,19 @@ describe('rentcall_last_reminder content', () => {
     expect(text).toContain('SARL ACME Corp');
   });
 
+  // regression: the legal structure guard dereferenced companyInfo for every
+  // company; companies created at first access had none and the email threw
+  it('renders for a company whose details were never saved', async () => {
+    const data = buildData({ isCompany: true, companyInfo: {} });
+    data.landlord.name = 'Our Organization'; // as the data builder now sets it
+
+    const { html, text } = await render(data);
+
+    expect(html).toContain('Our Organization');
+    expect(html).not.toContain('undefined');
+    expect(text).not.toContain('undefined');
+  });
+
   it('omits the legal structure when a company has not set one', async () => {
     const { html, text } = await render(
       buildData({ isCompany: true, companyInfo: { name: 'ACME Corp' } })

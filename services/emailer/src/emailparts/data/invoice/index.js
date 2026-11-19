@@ -16,10 +16,16 @@ export async function get(tenantId, params) {
 
   const tenant = dbTenant.toObject();
   const landlord = tenant.realmId;
-  // company name for companies, organization name otherwise
+  // company name for companies, organization name otherwise (also for a
+  // company whose details were never saved)
   landlord.name =
-    (landlord.isCompany ? landlord.companyInfo?.name : landlord.name) || '';
+    (landlord.isCompany && landlord.companyInfo?.name) || landlord.name || '';
   landlord.hasCompanyInfo = !!landlord.companyInfo;
+  // companies created before companyInfo was saved at first access have none:
+  // the templates read companyInfo.* for every company
+  if (landlord.isCompany && !landlord.companyInfo) {
+    landlord.companyInfo = {};
+  }
   landlord.hasBankInfo = !!landlord.bankInfo;
   landlord.hasAddress = !!landlord.addresses?.length;
   landlord.hasContact = !!landlord.contacts?.length;

@@ -122,6 +122,22 @@ describe('getRentsData organization scoping', () => {
     expect(landlord.name).toEqual('Our Organization');
   });
 
+  // regression: companies created at first access had no companyInfo, so
+  // the name came out empty and every template reading companyInfo crashed
+  it('falls back to the organization name for a company without details', async () => {
+    dbTenant = makeDbTenant({ ...makeLandlord(undefined), isCompany: true });
+
+    const { landlord } = await getRentsData({
+      id: 'tenant-1',
+      term: '2024030100',
+      organizationId: 'realm-a'
+    });
+
+    expect(landlord.name).toEqual('Our Organization');
+    expect(landlord.companyInfo).toEqual({});
+    expect(landlord.hasCompanyInfo).toBe(false);
+  });
+
   it('names a company landlord by the company name', async () => {
     dbTenant = makeDbTenant({
       ...makeLandlord(undefined),
