@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 
 FROM base AS deps
 WORKDIR /usr/app
@@ -38,7 +38,7 @@ RUN touch /usr/app/webapps/landlord/public/__ENV.js
 RUN chown -R 1000 /usr/app/webapps/landlord/.next && \
     chown -R 1000 /usr/app/webapps/landlord/public
 
-FROM gcr.io/distroless/nodejs20-debian12
+FROM gcr.io/distroless/nodejs24-debian12
 WORKDIR /usr/app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /usr/app/webapps/landlord/public ./public

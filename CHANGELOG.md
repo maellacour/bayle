@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Individual landlords are now named by their organization name on PDF documents and emails; it used to be the first contact's name. Companies keep the company name.
 - Dependency updates with security fixes: next 14.2.35, mongoose 6.13.12, multer 2.5.0.
 - The landlord and tenant webapps now run on Next.js 15.5.29: the Next.js 14 line no longer receives security fixes. The tenant app moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
+- All services and webapps now run on Node.js 24 (LTS, supported until April 2028): the images were on Node.js 20, which reached end of life on 2026-04-30 and no longer receives security fixes. The CLI binaries are built on Node.js 24 too.
 
 ### Fixed
 

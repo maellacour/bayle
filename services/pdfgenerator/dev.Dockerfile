@@ -1,4 +1,4 @@
-FROM node:20.17-alpine3.20 AS base
+FROM node:24-alpine3.22 AS base
 
 FROM base AS deps
 RUN apk --no-cache add build-base python3

@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 
 FROM base AS build
 WORKDIR /usr/app
@@ -31,7 +31,7 @@ COPY --from=build /usr/app/services/gateway/dist ./services/gateway/dist
 RUN --mount=type=cache,id=node_modules,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn \
     yarn workspaces focus --production @bayle/gateway
 
-FROM gcr.io/distroless/nodejs20-debian12
+FROM gcr.io/distroless/nodejs24-debian12
 ENV NODE_ENV production
 WORKDIR /usr/app
 COPY --from=deps /usr/app ./

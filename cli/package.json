@@ -15,9 +15,9 @@
     "scripts": "src/**/*.js",
     "assets": "../node_modules/figlet/fonts/Standard.flf",
     "targets": [
-      "node20-linux-x64",
-      "node20-macos-x64",
-      "node20-win-x64"
+      "node24-linux-x64",
+      "node24-macos-x64",
+      "node24-win-x64"
     ]
   },
   "author": "Mael Lacour",

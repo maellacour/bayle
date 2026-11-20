@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 
 FROM base AS build
 WORKDIR /usr/app
@@ -32,7 +32,7 @@ RUN --mount=type=cache,id=node_modules,target=/root/.yarn YARN_CACHE_FOLDER=/roo
 RUN mkdir -p ./services/emailer/tmp
 RUN chown -R 1000 ./services/emailer/tmp 
 
-FROM gcr.io/distroless/nodejs20-debian12
+FROM gcr.io/distroless/nodejs24-debian12
 ENV NODE_ENV production
 WORKDIR /usr/app
 COPY --from=deps /usr/app ./
