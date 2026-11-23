@@ -39,7 +39,7 @@ check.
 - [x] `http-proxy-middleware` 2.0.12 in the gateway (CVE-2025-32996,
       CVE-2025-32997).
 - [x] Transitive pins: `basic-ftp` (critical), `postcss`, `brace-expansion`.
-- [ ] Remove unused dependencies (landlord, commonui, services).
+- [x] Remove unused dependencies (landlord, commonui, services).
 - [ ] PDF viewer: serve the pdf.js worker from the app instead of
       `unpkg.com` (third-party code in every landlord's browser; breaks
       offline installs).
