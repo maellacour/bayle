@@ -1,9 +1,9 @@
 import express from 'express';
 import fs from 'fs';
-import { jest } from '@jest/globals';
 import os from 'os';
 import path from 'path';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 const UPLOADS_DIRECTORY = path.join(os.tmpdir(), 'mre-doc-crud-uploads');
 const OWN_ORG_DIR = path.join(UPLOADS_DIRECTORY, 'myorg-realm-a');
@@ -20,11 +20,11 @@ let uploadSetup;
 let capturedUpdate;
 let capturedDeleteManyQuery;
 
-const pdfGenerate = jest.fn();
-const s3IsEnabled = jest.fn();
-const s3UploadFile = jest.fn();
-const s3DownloadFile = jest.fn();
-const s3DeleteFiles = jest.fn();
+const pdfGenerate = vi.fn();
+const s3IsEnabled = vi.fn();
+const s3UploadFile = vi.fn();
+const s3DownloadFile = vi.fn();
+const s3DeleteFiles = vi.fn();
 
 class ServiceError extends Error {
   constructor(message, status) {
@@ -38,30 +38,30 @@ const tenantQuery = (query) => ({
   populate: () => ({ lean: async () => tenantByQuery(query) })
 });
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
-    Tenant: { findOne: jest.fn((query) => tenantQuery(query)) },
+    Tenant: { findOne: vi.fn((query) => tenantQuery(query)) },
     Document: {
-      findOne: jest.fn(async (query) => documentByQuery(query)),
-      find: jest.fn(async () => documentsList),
-      create: jest.fn(async (doc) => {
+      findOne: vi.fn(async (query) => documentByQuery(query)),
+      find: vi.fn(async () => documentsList),
+      create: vi.fn(async (doc) => {
         createdDocuments.push(doc);
         return doc;
       }),
-      findOneAndUpdate: jest.fn(async (query, update, options) => {
+      findOneAndUpdate: vi.fn(async (query, update, options) => {
         capturedUpdate = { query, update, options };
         return findOneAndUpdateResult;
       }),
-      deleteMany: jest.fn(async (query) => {
+      deleteMany: vi.fn(async (query) => {
         capturedDeleteManyQuery = query;
         return deleteManyResult;
       })
     },
     Template: {
-      findOne: jest.fn(() => ({ lean: async () => templateFixture }))
+      findOne: vi.fn(() => ({ lean: async () => templateFixture }))
     },
     Lease: {
-      findOne: jest.fn(() => ({
+      findOne: vi.fn(() => ({
         lean: async () => ({
           name: 'Lease',
           description: '',
@@ -80,10 +80,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     formatNumber: (locale, value) => `N:${value}`
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>
@@ -109,14 +109,14 @@ jest.unstable_mockModule('@bayle/common', () => ({
   ServiceError
 }));
 
-jest.unstable_mockModule('../pdf.js', () => ({ generate: pdfGenerate }));
-jest.unstable_mockModule('../utils/s3.js', () => ({
+vi.doMock('../pdf.js', () => ({ generate: pdfGenerate }));
+vi.doMock('../utils/s3.js', () => ({
   isEnabled: s3IsEnabled,
   downloadFile: s3DownloadFile,
   deleteFiles: s3DeleteFiles,
   uploadFile: s3UploadFile
 }));
-jest.unstable_mockModule('../utils/uploadmiddelware.js', () => ({
+vi.doMock('../utils/uploadmiddelware.js', () => ({
   default: () => (req, res, next) => {
     if (uploadSetup) {
       uploadSetup(req);

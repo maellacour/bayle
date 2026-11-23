@@ -1,8 +1,8 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
-import { jest } from '@jest/globals';
 import path from 'path';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // the real templates directory: /fields is read from fields.json at startup
@@ -10,36 +10,36 @@ const TEMPLATES_DIRECTORY = path.join(__dirname, '..', '..', 'templates');
 
 let templateCalls;
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Template: {
-      find: jest.fn(async (query) => {
+      find: vi.fn(async (query) => {
         templateCalls.push({ op: 'find', query });
         return [];
       }),
-      findOne: jest.fn(async (query) => {
+      findOne: vi.fn(async (query) => {
         templateCalls.push({ op: 'findOne', query });
         return null;
       }),
-      create: jest.fn(async (doc) => {
+      create: vi.fn(async (doc) => {
         templateCalls.push({ op: 'create', doc });
         return doc;
       }),
-      findOneAndReplace: jest.fn(async (query, doc) => {
+      findOneAndReplace: vi.fn(async (query, doc) => {
         templateCalls.push({ op: 'replace', query, doc });
         return doc;
       }),
-      deleteMany: jest.fn(async (query) => {
+      deleteMany: vi.fn(async (query) => {
         templateCalls.push({ op: 'deleteMany', query });
         return { acknowledged: true };
       })
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>

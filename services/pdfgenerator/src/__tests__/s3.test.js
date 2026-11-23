@@ -1,8 +1,8 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-const decrypt = jest.fn((value) => `decrypted-${value}`);
-const createReadStream = jest.fn(() => 'file-stream');
-const statSync = jest.fn(() => ({ size: 1234 }));
+const decrypt = vi.fn((value) => `decrypted-${value}`);
+const createReadStream = vi.fn(() => 'file-stream');
+const statSync = vi.fn(() => ({ size: 1234 }));
 
 // fake v3 client: records its config and every command sent
 const clients = [];
@@ -26,22 +26,22 @@ const command = (name) =>
     }
   };
 
-jest.unstable_mockModule('@aws-sdk/client-s3', () => ({
+vi.doMock('@aws-sdk/client-s3', () => ({
   S3Client: FakeS3Client,
   GetObjectCommand: command('GetObject'),
   PutObjectCommand: command('PutObject'),
   DeleteObjectCommand: command('DeleteObject')
 }));
-jest.unstable_mockModule('fs-extra', () => ({
+vi.doMock('fs-extra', () => ({
   default: { createReadStream, statSync }
 }));
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Crypto: { decrypt },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   }
 }));
 
@@ -56,8 +56,8 @@ const b2Config = {
 
 beforeEach(() => {
   clients.length = 0;
-  send = jest.fn(async () => ({}));
-  jest.clearAllMocks();
+  send = vi.fn(async () => ({}));
+  vi.clearAllMocks();
 });
 
 describe('isEnabled', () => {
@@ -124,7 +124,7 @@ describe('client configuration', () => {
 
 describe('downloadFile', () => {
   it('resolves the object body stream', async () => {
-    send = jest.fn(async () => ({ Body: 'object-stream' }));
+    send = vi.fn(async () => ({ Body: 'object-stream' }));
 
     await expect(s3.downloadFile(b2Config, 'org/file.pdf')).resolves.toBe(
       'object-stream'
@@ -138,7 +138,7 @@ describe('downloadFile', () => {
   // with v2 a missing object errored on the stream, out of the routes'
   // try/catch; the promise now rejects so they can answer 404
   it('rejects when the object cannot be read', async () => {
-    send = jest.fn(async () => {
+    send = vi.fn(async () => {
       throw new Error('NoSuchKey');
     });
 
@@ -150,7 +150,7 @@ describe('downloadFile', () => {
 
 describe('uploadFile', () => {
   it('streams the file with its length and resolves the version', async () => {
-    send = jest.fn(async () => ({ VersionId: 'version-1' }));
+    send = vi.fn(async () => ({ VersionId: 'version-1' }));
 
     const result = await s3.uploadFile(b2Config, {
       file: { path: '/tmp/upload' },
@@ -176,7 +176,7 @@ describe('uploadFile', () => {
   });
 
   it('rejects when the bucket reports an error', async () => {
-    send = jest.fn(async () => {
+    send = vi.fn(async () => {
       throw new Error('AccessDenied');
     });
 
@@ -227,7 +227,7 @@ describe('deleteFiles', () => {
   });
 
   it('rejects when the bucket reports an error', async () => {
-    send = jest.fn(async () => {
+    send = vi.fn(async () => {
       throw new Error('AccessDenied');
     });
 

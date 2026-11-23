@@ -3,7 +3,7 @@ import {
   isOwnedRealmKey,
   resolveTemplateMarker
 } from '../utils/index.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbTenant;
 let capturedFilter;
@@ -17,7 +17,7 @@ const tenantQuery = () => {
   return query;
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
       findOne: (filter) => {
@@ -27,10 +27,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({

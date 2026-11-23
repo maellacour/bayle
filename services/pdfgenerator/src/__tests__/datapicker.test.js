@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'url';
-import { jest } from '@jest/globals';
 import path from 'path';
+import { vi } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // the real data modules: datapicker dynamically imports data/<template>/index.js
@@ -18,15 +18,15 @@ const tenantQuery = () => {
   return query;
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: { findOne: () => tenantQuery() }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({

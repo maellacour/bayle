@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'url';
 import fs from 'fs';
-import { jest } from '@jest/globals';
 import os from 'os';
 import path from 'path';
+import { vi } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // render the real templates with the real ejs engine
@@ -10,17 +10,17 @@ const TEMPLATES_DIRECTORY = path.join(__dirname, '..', '..', 'templates');
 const TEMPORARY_DIRECTORY = path.join(os.tmpdir(), 'mre-pdf-test-tmp');
 const PDF_DIRECTORY = path.join(os.tmpdir(), 'mre-pdf-test-pdfs');
 
-const engineStart = jest.fn();
-const engineStop = jest.fn();
-const engineGenerate = jest.fn();
-const dataPicker = jest.fn();
+const engineStart = vi.fn();
+const engineStop = vi.fn();
+const engineGenerate = vi.fn();
+const dataPicker = vi.fn();
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -34,12 +34,12 @@ jest.unstable_mockModule('@bayle/common', () => ({
     })
   }
 }));
-jest.unstable_mockModule('../engine/chromeheadless.js', () => ({
+vi.doMock('../engine/chromeheadless.js', () => ({
   start: engineStart,
   stop: engineStop,
   generate: engineGenerate
 }));
-jest.unstable_mockModule('../datapicker.js', () => ({ default: dataPicker }));
+vi.doMock('../datapicker.js', () => ({ default: dataPicker }));
 
 const pdf = await import('../pdf.js');
 
@@ -178,8 +178,8 @@ describe('generate', () => {
   });
 
   it('uses the configured view and pdf engines', async () => {
-    const viewEngine = jest.fn(async () => '<html>override</html>');
-    const altGenerate = jest.fn(async () => '/alt/invoice.pdf');
+    const viewEngine = vi.fn(async () => '<html>override</html>');
+    const altGenerate = vi.fn(async () => '/alt/invoice.pdf');
     pdf.set('view engine', viewEngine);
     pdf.set('pdf engine', { generate: altGenerate });
 

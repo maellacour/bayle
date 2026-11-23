@@ -1,9 +1,9 @@
 import express from 'express';
 import fs from 'fs';
-import { jest } from '@jest/globals';
 import os from 'os';
 import path from 'path';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 const UPLOADS_DIRECTORY = path.join(os.tmpdir(), 'mre-doc-routes-uploads');
 
@@ -12,7 +12,7 @@ let documentByQuery;
 let templateFixture;
 let createdDocuments;
 
-const pdfGenerate = jest.fn();
+const pdfGenerate = vi.fn();
 
 class ServiceError extends Error {
   constructor(message, status) {
@@ -26,24 +26,24 @@ const tenantQuery = (query) => ({
   populate: () => ({ lean: async () => tenantByQuery(query) })
 });
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
-    Tenant: { findOne: jest.fn((query) => tenantQuery(query)) },
+    Tenant: { findOne: vi.fn((query) => tenantQuery(query)) },
     Document: {
-      findOne: jest.fn(async (query) => documentByQuery(query)),
-      find: jest.fn(async () => []),
-      create: jest.fn(async (doc) => {
+      findOne: vi.fn(async (query) => documentByQuery(query)),
+      find: vi.fn(async () => []),
+      create: vi.fn(async (doc) => {
         createdDocuments.push(doc);
         return doc;
       }),
-      findOneAndUpdate: jest.fn(async () => null),
-      deleteMany: jest.fn(async () => ({ acknowledged: true }))
+      findOneAndUpdate: vi.fn(async () => null),
+      deleteMany: vi.fn(async () => ({ acknowledged: true }))
     },
     Template: {
-      findOne: jest.fn(() => ({ lean: async () => templateFixture }))
+      findOne: vi.fn(() => ({ lean: async () => templateFixture }))
     },
     Lease: {
-      findOne: jest.fn(() => ({
+      findOne: vi.fn(() => ({
         lean: async () => ({
           name: 'Lease',
           description: '',
@@ -62,10 +62,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     formatNumber: (locale, value) => String(value)
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>
@@ -91,14 +91,14 @@ jest.unstable_mockModule('@bayle/common', () => ({
   ServiceError
 }));
 
-jest.unstable_mockModule('../pdf.js', () => ({ generate: pdfGenerate }));
-jest.unstable_mockModule('../utils/s3.js', () => ({
+vi.doMock('../pdf.js', () => ({ generate: pdfGenerate }));
+vi.doMock('../utils/s3.js', () => ({
   isEnabled: () => false,
-  downloadFile: jest.fn(),
-  deleteFiles: jest.fn(),
-  uploadFile: jest.fn()
+  downloadFile: vi.fn(),
+  deleteFiles: vi.fn(),
+  uploadFile: vi.fn()
 }));
-jest.unstable_mockModule('../utils/uploadmiddelware.js', () => ({
+vi.doMock('../utils/uploadmiddelware.js', () => ({
   default: () => (req, res, next) => next()
 }));
 

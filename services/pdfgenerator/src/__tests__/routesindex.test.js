@@ -1,11 +1,11 @@
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
-const needAccessToken = jest.fn(() => (req, res, next) => next());
-const checkOrganization = jest.fn(() => (req, res, next) => next());
+const needAccessToken = vi.fn(() => (req, res, next) => next());
+const checkOrganization = vi.fn(() => (req, res, next) => next());
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Middlewares: {
     needAccessToken,
     checkOrganization,
@@ -22,10 +22,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     })
   }
 }));
-jest.unstable_mockModule('../routes/documents.js', () => ({
+vi.doMock('../routes/documents.js', () => ({
   default: () => (req, res) => res.status(200).json({ router: 'documents' })
 }));
-jest.unstable_mockModule('../routes/templates.js', () => ({
+vi.doMock('../routes/templates.js', () => ({
   default: () => (req, res) => res.status(200).json({ router: 'templates' })
 }));
 
