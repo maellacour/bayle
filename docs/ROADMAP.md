@@ -36,7 +36,7 @@ check.
 - [x] `jsonwebtoken` 9.0.3: moves to `jws` 4, which removes the
       `buffer-equal-constant-time` load-time crash on Node 26 and the
       CVE-2025-65945 flag on `jws` 3.
-- [ ] `http-proxy-middleware` 2.0.12 in the gateway (CVE-2025-32996,
+- [x] `http-proxy-middleware` 2.0.12 in the gateway (CVE-2025-32996,
       CVE-2025-32997).
 - [ ] Transitive pins: `basic-ftp` (critical), `postcss`, `brace-expansion`.
 - [ ] Remove unused dependencies (landlord, commonui, services).

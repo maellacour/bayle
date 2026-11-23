@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The landlord and tenant webapps now run on Next.js 15.5.29: the Next.js 14 line no longer receives security fixes. The tenant app moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
 - All services and webapps now run on Node.js 24 (LTS, supported until April 2028): the images were on Node.js 20, which reached end of life on 2026-04-30 and no longer receives security fixes. The CLI binaries are built on Node.js 24 too.
 - `jsonwebtoken` 9.0.3, which moves to `jws` 4 (CVE-2025-65945) and loads on Node.js 26. The access-token middleware now imports it as a whole module: 9.0.3 reorders its exports in a way that hid `verify` from the previous import, which would have rejected every API request.
+- The gateway's `http-proxy-middleware` is updated to 2.0.12 (CVE-2025-32996, CVE-2025-32997).
 
 ### Fixed
 
