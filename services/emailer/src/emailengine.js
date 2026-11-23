@@ -1,35 +1,41 @@
 import { Crypto, Service } from '@bayle/common';
-import mailgun from 'nodemailer-mailgun-transport';
+// eslint-disable-next-line import/no-unresolved -- exports map without a main field, not understood by the import resolver
+import Mailgun from 'mailgun.js';
 import nodemailer from 'nodemailer';
 
 async function _sendWithMailgun(config, email) {
   const { replyTo, from, to, bcc, subject, text, html, attachment } = email;
-  const auth = {
-    auth: {
-      api_key: config.apiKey,
-      domain: config.domain
-    }
-  };
+  const client = new Mailgun(FormData).client({
+    username: 'api',
+    key: config.apiKey
+  });
 
-  const transporter = nodemailer.createTransport(mailgun(auth));
-
-  const result = await transporter.sendMail({
+  const message = {
     from,
-    replyTo,
     to,
     bcc,
     subject,
     text,
     html,
-    attachments: attachment.map(({ filename, data }) => ({
-      filename,
-      content: data
-    }))
-  });
+    'h:Reply-To': replyTo,
+    attachment: attachment.length
+      ? attachment.map(({ filename, data }) => ({ filename, data }))
+      : undefined
+  };
+  // the message is sent as form data, where an unset field would be sent as
+  // the text "undefined": leave unset fields out
+  const result = await client.messages.create(
+    config.domain,
+    Object.fromEntries(
+      Object.entries(message).filter(
+        ([, value]) => value !== undefined && value !== null && value !== ''
+      )
+    )
+  );
 
   return {
-    id: result.messageId,
-    message: result.response
+    id: result.id,
+    message: result.message
   };
 }
 

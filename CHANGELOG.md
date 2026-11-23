@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Transitive dependencies with known advisories are pinned to fixed versions: `basic-ftp` 6.2.4 (critical path traversal; pulled in by Puppeteer), `postcss` 8.5.23 and `brace-expansion` 1.1.21 / 2.1.7.
 - The landlord PDF viewer loads the pdf.js worker from the app itself instead of `unpkg.com`: no third-party script runs in the landlord's browser any more, and viewing documents works on installs without internet access.
 - Document storage on Backblaze B2 now uses the AWS SDK v3: the v2 SDK has been out of support since 2025-09-08. The B2 settings are unchanged (a bare endpoint host name still works), each request uses its own organization's credentials instead of a process-wide setting, and a file missing from the bucket now answers "not found".
+- Emails sent through Mailgun now use Mailgun's official `mailgun.js` client instead of the unmaintained `nodemailer-mailgun-transport`. The Mailgun settings are unchanged.
 
 ### Fixed
 

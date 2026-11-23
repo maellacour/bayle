@@ -1353,9 +1353,9 @@ __metadata:
     i18n: 0.14.2
     jest: 29.7.0
     locale: 0.1.0
+    mailgun.js: 14.1.1
     moment: 2.29.4
     nodemailer: 10.3.1
-    nodemailer-mailgun-transport: 2.1.5
     nodemon: 3.1.4
     npm-run-all: 4.1.5
     rimraf: 6.0.1
@@ -7297,7 +7297,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bluebird@npm:^3.1.1, bluebird@npm:^3.7.2":
+"bluebird@npm:^3.7.2":
   version: 3.7.2
   resolution: "bluebird@npm:3.7.2"
   checksum: 869417503c722e7dc54ca46715f70e15f4d9c602a423a02c825570862d12935be59ed9c7ba34a9b31f186c017c23cac6b54e35446f8353059c101da73eac22ef
@@ -7994,15 +7994,6 @@ __metadata:
   version: 1.1.0
   resolution: "console-control-strings@npm:1.1.0"
   checksum: 8755d76787f94e6cf79ce4666f0c5519906d7f5b02d4b884cf41e11dcd759ed69c57da0670afd9236d229a46e0f9cf519db0cd829c6dca820bb5a5c3def584ed
-  languageName: node
-  linkType: hard
-
-"consolidate@npm:^0.15.1":
-  version: 0.15.1
-  resolution: "consolidate@npm:0.15.1"
-  dependencies:
-    bluebird: ^3.1.1
-  checksum: 5a44ee975f8403dd3ff8ff3472fda7db0484b19f153eaac38e784465505a0741939c72d703befda7c75649739fc7a68f9659a86e2a62469336a8d531bd7a10df
   languageName: node
   linkType: hard
 
@@ -10315,17 +10306,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"form-data@npm:^4.0.0, form-data@npm:~4.0.0":
-  version: 4.0.1
-  resolution: "form-data@npm:4.0.1"
-  dependencies:
-    asynckit: ^0.4.0
-    combined-stream: ^1.0.8
-    mime-types: ^2.1.12
-  checksum: ccee458cd5baf234d6b57f349fe9cc5f9a2ea8fd1af5ecda501a18fd1572a6dd3bf08a49f00568afd995b6a65af34cb8dec083cf9d582c4e621836499498dd84
-  languageName: node
-  linkType: hard
-
 "form-data@npm:^4.0.6":
   version: 4.0.6
   resolution: "form-data@npm:4.0.6"
@@ -10336,6 +10316,17 @@ __metadata:
     hasown: ^2.0.4
     mime-types: ^2.1.35
   checksum: e51b9e97678c250c872cd4ec3e5eaa8fa43bee4b1acf8274c337308aebc6aebb0553091ce0810612826601ffafed9dace12504a63c6ef16c57fffcd7dcfec457
+  languageName: node
+  linkType: hard
+
+"form-data@npm:~4.0.0":
+  version: 4.0.1
+  resolution: "form-data@npm:4.0.1"
+  dependencies:
+    asynckit: ^0.4.0
+    combined-stream: ^1.0.8
+    mime-types: ^2.1.12
+  checksum: ccee458cd5baf234d6b57f349fe9cc5f9a2ea8fd1af5ecda501a18fd1572a6dd3bf08a49f00568afd995b6a65af34cb8dec083cf9d582c4e621836499498dd84
   languageName: node
   linkType: hard
 
@@ -13010,14 +13001,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mailgun.js@npm:^8.0.1":
-  version: 8.2.2
-  resolution: "mailgun.js@npm:8.2.2"
+"mailgun.js@npm:14.1.1":
+  version: 14.1.1
+  resolution: "mailgun.js@npm:14.1.1"
   dependencies:
-    axios: ^1.3.3
+    axios: ^1.20.0
     base-64: ^1.0.0
     url-join: ^4.0.1
-  checksum: 9736fca6e845a3cfab471ec59764bb9365570cdee127f22e1e25e4ee4de2a4d618c66b4bee372949f469d0d6b86cffe49974a9626bfcb0f5cf36ac1fa6016799
+  checksum: c449b305a0d8a545f70c1bca4228aec26a08211a6eedf97e3abac2242530e0c6708c2fb87034c1511ac8ab05c85cc0309d191994fdd494c4cc12f91cc55e45f4
   languageName: node
   linkType: hard
 
@@ -13870,17 +13861,6 @@ __metadata:
   version: 2.0.18
   resolution: "node-releases@npm:2.0.18"
   checksum: ef55a3d853e1269a6d6279b7692cd6ff3e40bc74947945101138745bfdc9a5edabfe72cb19a31a8e45752e1910c4c65c77d931866af6357f242b172b7283f5b3
-  languageName: node
-  linkType: hard
-
-"nodemailer-mailgun-transport@npm:2.1.5":
-  version: 2.1.5
-  resolution: "nodemailer-mailgun-transport@npm:2.1.5"
-  dependencies:
-    consolidate: ^0.15.1
-    form-data: ^4.0.0
-    mailgun.js: ^8.0.1
-  checksum: b003b00e428e9896f2e1e9892a3a78d3c2220e34c1e8766e2eeed9a8154a9edf41ac0eb95c2e7631a59314db81f90d2e7f72b2a5d82e3450c22caf050685e9c4
   languageName: node
   linkType: hard
 

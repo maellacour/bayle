@@ -10,12 +10,26 @@ jest.unstable_mockModule('nodemailer', () => ({
   default: { createTransport }
 }));
 
-const mailgunTransport = { transport: 'mailgun' };
-const mailgun = jest.fn(() => mailgunTransport);
+// fake mailgun.js: records the FormData class, the client options and the
+// messages sent
+const mailgunConstructor = jest.fn();
+const mailgunClient = jest.fn();
+const messagesCreate = jest.fn().mockResolvedValue({
+  id: '<mailgun-id@mg.example.com>',
+  message: 'Queued. Thank you.'
+});
 
-jest.unstable_mockModule('nodemailer-mailgun-transport', () => ({
-  default: mailgun
-}));
+class FakeMailgun {
+  constructor(formData) {
+    mailgunConstructor(formData);
+  }
+  client(options) {
+    mailgunClient(options);
+    return { messages: { create: messagesCreate } };
+  }
+}
+
+jest.unstable_mockModule('mailgun.js', () => ({ default: FakeMailgun }));
 
 let envValues = {};
 
@@ -123,7 +137,7 @@ describe('sendEmail with the landlord email services', () => {
     });
   });
 
-  it('builds the mailgun transport with the decrypted api key', async () => {
+  it('sends through the mailgun API with the decrypted api key', async () => {
     const result = await EmailEngine.sendEmail(
       {
         ...email,
@@ -142,21 +156,75 @@ describe('sendEmail with the landlord email services', () => {
       }
     );
 
-    expect(mailgun).toHaveBeenCalledWith({
-      auth: { api_key: 'decrypted-encrypted-api-key', domain: 'mg.example.com' }
+    expect(mailgunConstructor).toHaveBeenCalledWith(FormData);
+    expect(mailgunClient).toHaveBeenCalledWith({
+      username: 'api',
+      key: 'decrypted-encrypted-api-key'
     });
-    expect(createTransport).toHaveBeenCalledWith(mailgunTransport);
-    expect(sendMail).toHaveBeenCalledWith({
+    expect(messagesCreate).toHaveBeenCalledWith('mg.example.com', {
       from: 'from@example.com',
-      replyTo: 'reply@example.com',
       to: 'tenant@example.com',
-      bcc: undefined,
       subject: 'subject',
       text: 'text',
       html: '<p>html</p>',
-      attachments: [{ filename: 'invoice.pdf', content: 'pdf-bytes' }]
+      'h:Reply-To': 'reply@example.com',
+      attachment: [{ filename: 'invoice.pdf', data: 'pdf-bytes' }]
     });
-    expect(result).toEqual({ id: 'message-id', message: 'ok' });
+    expect(createTransport).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      id: '<mailgun-id@mg.example.com>',
+      message: 'Queued. Thank you.'
+    });
+  });
+
+  // the message is sent as form data: an unset field would arrive as the
+  // text "undefined"
+  it('leaves unset fields out of the mailgun message', async () => {
+    await EmailEngine.sendEmail(
+      { ...email, replyTo: undefined, attachment: [] },
+      {
+        landlord: {
+          thirdParties: {
+            mailgun: { selected: true, apiKey: 'k', domain: 'mg.example.com' }
+          }
+        }
+      }
+    );
+
+    const [, message] = messagesCreate.mock.calls[0];
+    expect(message).not.toHaveProperty('h:Reply-To');
+    expect(message).not.toHaveProperty('bcc');
+    expect(message).not.toHaveProperty('attachment');
+    expect(Object.values(message)).not.toContain(undefined);
+  });
+
+  it('copies the landlord members in bcc when set', async () => {
+    await EmailEngine.sendEmail(
+      { ...email, bcc: 'owner@org.com' },
+      {
+        landlord: {
+          thirdParties: {
+            mailgun: { selected: true, apiKey: 'k', domain: 'mg.example.com' }
+          }
+        }
+      }
+    );
+
+    expect(messagesCreate.mock.calls[0][1].bcc).toBe('owner@org.com');
+  });
+
+  it('rejects when the mailgun API refuses the message', async () => {
+    messagesCreate.mockRejectedValueOnce(new Error('Forbidden'));
+
+    await expect(
+      EmailEngine.sendEmail(email, {
+        landlord: {
+          thirdParties: {
+            mailgun: { selected: true, apiKey: 'k', domain: 'mg.example.com' }
+          }
+        }
+      })
+    ).rejects.toThrow('Forbidden');
   });
 
   it('throws when the landlord has not configured an email service', () => {
@@ -231,10 +299,11 @@ describe('sendEmail with the app email service', () => {
 
     await EmailEngine.sendEmail(email, { useAppEmailService: true });
 
-    expect(mailgun).toHaveBeenCalledWith({
-      auth: { api_key: 'app-api-key', domain: 'mg.app.com' }
+    expect(mailgunClient).toHaveBeenCalledWith({
+      username: 'api',
+      key: 'app-api-key'
     });
-    expect(createTransport).toHaveBeenCalledWith(mailgunTransport);
+    expect(messagesCreate.mock.calls[0][0]).toBe('mg.app.com');
   });
 
   it('throws when the app email service is not configured', () => {

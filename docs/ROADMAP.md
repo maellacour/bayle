@@ -48,8 +48,8 @@ check.
 - [x] `aws-sdk` v2 (end of support 2025-09-08) to `@aws-sdk/client-s3` v3,
       with Backblaze-compatible checksum settings. **Still to do:** a smoke
       test against a real B2 bucket (upload, download, delete).
-- [ ] `nodemailer-mailgun-transport` (unmaintained since 2022) to the official
-      `mailgun.js`. Needs a smoke test against a real Mailgun account.
+- [x] `nodemailer-mailgun-transport` (unmaintained since 2022) to the official
+      `mailgun.js`. **Still to do:** a smoke test against a real Mailgun account.
 
 ## 2. Tooling and safety net
 
