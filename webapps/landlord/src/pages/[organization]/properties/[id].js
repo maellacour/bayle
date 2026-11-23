@@ -88,9 +88,16 @@ function OccupancyHistoryCard() {
 
 async function fetchData(store, router) {
   const results = await store.property.fetchOne(router.query.id);
-  store.property.setSelected(
-    store.property.items.find(({ _id }) => _id === router.query.id)
+  const property = store.property.items.find(
+    ({ _id }) => _id === router.query.id
   );
+  if (!property) {
+    // deleted, or a stale link: back to the list (an undefined selection
+    // crashed the page)
+    await router.replace(`/${store.organization.selected.name}/properties`);
+    return results;
+  }
+  store.property.setSelected(property);
   return results;
 }
 

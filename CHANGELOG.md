@@ -48,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Opening the page of a tenant or property that no longer exists (a stale link, or a reload right after deleting it) crashed the landlord app; it now goes back to the list.
 - Opening or saving a property that no longer exists answers "not found" instead of a server error.
 - Editing a tenant who had already paid rent so that the contract no longer had rent data (for example by removing every property) silently erased the tenant's rents and payment history. The edit is now refused, as was intended.
 - Contracts used by tenants were always shown as unused, so the landlord app offered to change their terms or delete them, which then failed. Renaming a used contract that had no description also failed with an error.
