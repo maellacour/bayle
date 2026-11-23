@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The legal representative never appeared in the company signature of PDF documents (field name typo).
 - Creating a company organization (first access) did not save its company details: the company name, legal form, identification numbers and capital were dropped, so the organization was stored as a company without them. Its documents and emails then showed an empty landlord name, and its rent documents and final reminder emails could not be generated. New organizations now save the details. **If your organization is a company, open Settings > Landlord and save it once**; until then, documents use the organization name.
 - A failed email showed on the rents page as a document sent. Failed sends are now left out of the sent documents.
+- When the dashboard data failed to load, an established landlord was shown the first-steps onboarding as if the account were empty; it now shows an error. More generally, a failed load or save in the landlord app no longer passes for a success: the error message shows, and the member and application dialogs stay open so the change can be retried.
 
 ## [2.4.1] - 2026-10-13
 

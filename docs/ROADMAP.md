@@ -43,7 +43,7 @@ check.
 - [x] PDF viewer: serve the pdf.js worker from the app instead of
       `unpkg.com` (third-party code in every landlord's browser; breaks
       offline installs).
-- [ ] Landlord data fetchers throw on errors, so react-query stops treating
+- [x] Landlord data fetchers throw on errors, so react-query stops treating
       failed fetches as successes.
 - [ ] `aws-sdk` v2 (end of support 2025-09-08) to `@aws-sdk/client-s3` v3,
       with Backblaze-compatible checksum settings. Needs a smoke test against
