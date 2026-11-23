@@ -1,0 +1,55 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { PDF_WORKER_FILE, copyPdfWorker } = require('../copypdfworker');
+
+const installedWorker = path.join(
+  path.dirname(require.resolve('pdfjs-dist/package.json')),
+  'build',
+  PDF_WORKER_FILE
+);
+
+describe('copyPdfWorker', () => {
+  let targetDir;
+
+  beforeEach(() => {
+    targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pdfworker-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+  });
+
+  // the viewer loads this file from the app: it must be the worker of the
+  // installed pdf.js, byte for byte
+  it('copies the worker of the installed pdfjs-dist', () => {
+    const target = copyPdfWorker(targetDir);
+
+    expect(target).toBe(path.join(targetDir, 'pdf.worker.min.js'));
+    expect(
+      fs.readFileSync(target).equals(fs.readFileSync(installedWorker))
+    ).toBe(true);
+  });
+
+  it('creates the target directory and overwrites a stale copy', () => {
+    const nested = path.join(targetDir, 'public');
+    fs.mkdirSync(nested);
+    fs.writeFileSync(path.join(nested, PDF_WORKER_FILE), 'stale worker');
+
+    const target = copyPdfWorker(nested);
+
+    expect(
+      fs.readFileSync(target).equals(fs.readFileSync(installedWorker))
+    ).toBe(true);
+    expect(copyPdfWorker(path.join(targetDir, 'missing', 'dir'))).toBeTruthy();
+  });
+
+  it('serves no worker from a CDN anymore', () => {
+    const viewer = fs.readFileSync(
+      path.join(__dirname, '../../src/components/PdfViewer/PdfViewer.js'),
+      'utf8'
+    );
+    expect(viewer).not.toMatch(/unpkg\.com|cdn\.jsdelivr|cdnjs/);
+    expect(viewer).toContain('pdf.worker.min.js');
+  });
+});

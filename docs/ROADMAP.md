@@ -40,7 +40,7 @@ check.
       CVE-2025-32997).
 - [x] Transitive pins: `basic-ftp` (critical), `postcss`, `brace-expansion`.
 - [x] Remove unused dependencies (landlord, commonui, services).
-- [ ] PDF viewer: serve the pdf.js worker from the app instead of
+- [x] PDF viewer: serve the pdf.js worker from the app instead of
       `unpkg.com` (third-party code in every landlord's browser; breaks
       offline installs).
 - [ ] Landlord data fetchers throw on errors, so react-query stops treating

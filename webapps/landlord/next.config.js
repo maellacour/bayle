@@ -7,6 +7,11 @@ const { version } = require('./package.json');
 // the app shell can compare without fetching them.
 const changelog = require('./scripts/generatechangelog');
 
+// Serves the pdf.js worker from public/ (see the script) for `dev` and `build`.
+require('./scripts/copypdfworker').copyPdfWorker(
+  path.join(__dirname, 'public')
+);
+
 module.exports = nextTranslate({
   output: 'standalone',
   experimental: {

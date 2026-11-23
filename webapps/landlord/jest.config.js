@@ -5,5 +5,5 @@ const createJestConfig = nextJest({ dir: './' });
 
 module.exports = createJestConfig({
   testEnvironment: 'node',
-  testMatch: ['**/src/**/*.test.js']
+  testMatch: ['**/src/**/*.test.js', '**/scripts/**/*.test.js']
 });

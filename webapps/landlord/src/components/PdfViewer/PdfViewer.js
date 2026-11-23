@@ -8,11 +8,13 @@ import { printPlugin } from '@react-pdf-viewer/print';
 import { RiPrinterFill } from 'react-icons/ri';
 import { StoreContext } from '../../store';
 import { toast } from 'sonner';
+import { useRouter } from 'next/router';
 import useTranslation from 'next-translate/useTranslation';
 
 export default function PdfViewer({ open, setOpen, pdfDoc }) {
   const { t } = useTranslation('common');
   const store = useContext(StoreContext);
+  const router = useRouter();
   const [pdfSrc, setPdfSrc] = useState();
 
   const printPluginInstance = printPlugin();
@@ -64,7 +66,7 @@ export default function PdfViewer({ open, setOpen, pdfDoc }) {
           </DrawerHeader>
           <div className="overflow-auto">
             <div className="max-w-4xl md:mx-auto">
-              <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.js">
+              <Worker workerUrl={`${router.basePath}/pdf.worker.min.js`}>
                 <Viewer
                   fileUrl={pdfSrc}
                   plugins={[printPluginInstance]}
