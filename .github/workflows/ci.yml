@@ -78,6 +78,9 @@ jobs:
       - name: Test tenantapi
         run: yarn workspace @bayle/tenantapi run test
 
+      - name: Test gateway
+        run: yarn workspace @bayle/gateway run transpile:service && yarn workspace @bayle/gateway run test
+
       - name: Test emailer
         run: yarn workspace @bayle/emailer run test
 

@@ -71,7 +71,7 @@ Gates everything after it.
       emailer).
 - [x] Integration tests of the authenticator against a real Redis: sign-in,
       refresh tokens, tenant one-time codes, rate limits.
-- [ ] Gateway tests: routing, CORS, health.
+- [x] Gateway tests: routing, CORS, health.
 - [ ] Cypress: stub the geocoder; add rent payment, documents/PDF, tenant
       portal sign-in and settings flows.
 

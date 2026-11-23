@@ -12,7 +12,8 @@ const workspaces = [
   'services/api',
   'services/emailer',
   'services/pdfgenerator',
-  'services/tenantapi'
+  'services/tenantapi',
+  'services/gateway'
 ];
 
 const pad = (value, width) => String(value).padStart(width);

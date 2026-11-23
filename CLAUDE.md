@@ -274,7 +274,7 @@ yarn bayle dumpdb
 yarn bayle restoredb
 
 # Tests — Jest per workspace (ESM via --experimental-vm-modules, already wired)
-yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|landlord> run test
+yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|gateway|landlord> run test
 node scripts/coverage-report.mjs   # per-workspace coverage table (run the tests first)
 yarn workspace @bayle/api run test:integration   # api routes against a real MongoDB (docker required: testcontainers)
 yarn workspace @bayle/authenticator run test:integration   # sign-in, tokens, OTP, rate limit against real MongoDB + Redis
