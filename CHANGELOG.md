@@ -47,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Contracts used by tenants were always shown as unused, so the landlord app offered to change their terms or delete them, which then failed. Renaming a used contract that had no description also failed with an error.
 - Sending emails through a custom SMTP server ignored the configured port and always used nodemailer's default (587, or 465 with TLS), so an SMTP relay on any other port was unreachable. The configured port is now used.
 - The SMTP server field in the third-parties settings validated as an email address, so a hostname (`host.docker.internal`, `localhost`, a machine on the LAN...) could not be saved. It now accepts hostnames.
 - Reminder emails could address an individual landlord as "undefined Jane Doe": the legal structure prefix was shown whenever company information existed on the organization — and saving Settings > Billing created it even for individuals. The prefix now only shows for companies with a legal structure set, and the billing form no longer creates company information for individuals.

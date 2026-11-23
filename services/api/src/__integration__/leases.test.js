@@ -99,3 +99,60 @@ describe('leases across organizations', () => {
     ).not.toContain('planted');
   });
 });
+
+describe('a lease used by a tenant', () => {
+  let lease;
+
+  beforeAll(async () => {
+    const property = (
+      await alice.post('/properties', { type: 'apartment', name: 'Loft' })
+    ).body;
+    // no description: the landlord never filled it in
+    lease = (
+      await alice.post('/leases', {
+        name: 'Used lease',
+        numberOfTerms: 12,
+        timeRange: 'months',
+        active: true
+      })
+    ).body;
+    await alice.post('/tenants', {
+      name: 'Tina Tenant',
+      isCompany: false,
+      leaseId: lease._id,
+      beginDate: '01/01/2026',
+      endDate: '31/12/2026',
+      properties: [{ propertyId: property._id, rent: 500, expenses: [] }]
+    });
+  });
+
+  // regression: tenants store the lease id as a string and the lease _id is
+  // an ObjectId, so the lookup never matched and every lease read as unused
+  it('is reported as used', async () => {
+    const list = (await alice.get('/leases')).body;
+    expect(list.find(({ _id }) => _id === lease._id).usedByTenants).toBe(true);
+
+    expect((await alice.get(`/leases/${lease._id}`)).body.usedByTenants).toBe(
+      true
+    );
+  });
+
+  // regression: the update read the stored lease before it was fetched, so
+  // any field left out of the request failed with a ReferenceError (500)
+  it('can be renamed, but keeps its terms', async () => {
+    const res = await alice.patch(`/leases/${lease._id}`, {
+      _id: lease._id,
+      name: 'Renamed lease',
+      numberOfTerms: 24,
+      timeRange: 'months',
+      active: true
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      name: 'Renamed lease',
+      numberOfTerms: 12,
+      usedByTenants: true
+    });
+  });
+});

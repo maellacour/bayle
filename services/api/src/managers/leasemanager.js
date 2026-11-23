@@ -1,7 +1,9 @@
 import { Collections, logger, ServiceError } from '@bayle/common';
+import _ from 'lodash';
 
 /**
- * @returns a Set of leaseId (_id)
+ * @returns a Set of leaseId (_id), as strings: tenants store the lease id as
+ * a string, so compare with String(lease._id)
  */
 async function _leaseUsedByTenant(realm) {
   const tenants = await Collections.Tenant.find(
@@ -32,7 +34,7 @@ export async function add(req, res) {
   });
   const savedLease = await dbLease.save();
   const setOfUsedLeases = await _leaseUsedByTenant(realm);
-  savedLease.usedByTenants = setOfUsedLeases.has(savedLease._id);
+  savedLease.usedByTenants = setOfUsedLeases.has(String(savedLease._id));
   res.json(savedLease);
 }
 
@@ -57,14 +59,18 @@ export async function update(req, res) {
       _id: lease._id
     },
     // if lease already used by tenants, only allow to update name, description, active fields
+    // (the fields the request leaves out keep their stored value)
     setOfUsedLeases.has(lease._id)
-      ? {
-          name: lease.name || dbLease.name,
-          description: lease.description ?? dbLease.description,
-          active: lease.active ?? dbLease.active,
-          renewable: lease.renewable ?? dbLease.renewable,
-          stepperMode: lease.stepperMode ?? dbLease.stepperMode
-        }
+      ? _.omitBy(
+          {
+            name: lease.name,
+            description: lease.description,
+            active: lease.active,
+            renewable: lease.renewable,
+            stepperMode: lease.stepperMode
+          },
+          _.isNil
+        )
       : // a realmId in the body would move the lease to another organization
         { ...lease, realmId: realm._id },
     { new: true }
@@ -74,7 +80,7 @@ export async function update(req, res) {
     throw new ServiceError('lease not found', 404);
   }
 
-  dbLease.usedByTenants = setOfUsedLeases.has(dbLease._id);
+  dbLease.usedByTenants = setOfUsedLeases.has(String(dbLease._id));
   res.json(dbLease);
 }
 
@@ -156,7 +162,7 @@ export async function all(req, res) {
   res.json(
     dbLeases.map((dbLease) => ({
       ...dbLease,
-      usedByTenants: setOfUsedLeases.has(dbLease._id)
+      usedByTenants: setOfUsedLeases.has(String(dbLease._id))
     }))
   );
 }
@@ -175,6 +181,6 @@ export async function one(req, res) {
   }
 
   const setOfUsedLeases = await _leaseUsedByTenant(realm);
-  dbLease.usedByTenants = setOfUsedLeases.has(dbLease._id);
+  dbLease.usedByTenants = setOfUsedLeases.has(String(dbLease._id));
   res.json(dbLease);
 }
