@@ -58,8 +58,11 @@ Gates everything after it.
 - [x] CI runs every workspace's unit tests on Node 24 (it ran only common,
       api and cli, on the runner's default Node), and fails a service below
       80% statement coverage.
-- [ ] Jest to Vitest (Jest ESM mocking is still experimental). Check: same
+- [x] Jest to Vitest (Jest ESM mocking is still experimental). Check: same
       test count and coverage before and after.
+      Same test counts everywhere. Coverage reads 1 to 5 points lower with
+      the same code uncovered: Jest's v8 mode counted every physical line,
+      Vitest counts executable statements.
 - [ ] ESLint 8 (end of life) to ESLint 10 flat config, typescript-eslint 8.
       Required by Next.js 16 (`next lint` is removed).
 - [ ] Yarn 3 to Yarn 4; TypeScript 6 (drop the root `typescript` pin).

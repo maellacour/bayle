@@ -3,6 +3,9 @@ export default {
     // describe/it/expect without imports, as with Jest
     globals: true,
     environment: 'node',
+    // as with Jest: mock calls are kept until a test clears them (Vitest
+    // clears them before each test by default)
+    clearMocks: false,
     include: ['src/**/*.test.js'],
     coverage: {
       enabled: true,

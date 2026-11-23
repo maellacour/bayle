@@ -98,7 +98,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Storage | Backblaze B2 via `aws-sdk` (S3 API) | Uploaded documents |
 | Charts | `recharts` (landlord) | |
 | Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
-| Tests | Jest in every service + landlord, Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by Jest's `coverageThreshold` (a single-file run fails it: add `--coverage=false`); `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. e2e coverage is thin |
+| Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. e2e coverage is thin |
 | Tooling | ESLint 8, Prettier 3, Husky + lint-staged | |
 
 ---
@@ -273,7 +273,7 @@ yarn bayle configure     # regenerate .env prompts; keeps existing secrets
 yarn bayle dumpdb
 yarn bayle restoredb
 
-# Tests — Jest per workspace (ESM via --experimental-vm-modules, already wired)
+# Tests — Vitest per workspace
 yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|gateway|landlord> run test
 node scripts/coverage-report.mjs   # per-workspace coverage table (run the tests first)
 yarn workspace @bayle/api run test:integration   # api routes against a real MongoDB (docker required: testcontainers)
