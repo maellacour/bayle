@@ -2,7 +2,7 @@
 // pattern as tenants.test.js). The regularization maths live in
 // @bayle/common (Charges) and are tested there; here they are mocked and
 // the controller's own filtering/rounding/wiring is asserted.
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbTenant;
 let dbRegularizations;
@@ -10,17 +10,17 @@ let findOneCalls;
 let findCalls;
 let sortCalls;
 
-const computeRegularization = jest.fn(() => ({
+const computeRegularization = vi.fn(() => ({
   provisionsCalled: 120,
   recoverableTotal: 100.5,
   balance: 19.5
 }));
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Charges: { computeRegularization },
   Collections: {
     ChargeRegularization: {
-      find: jest.fn((query) => {
+      find: vi.fn((query) => {
         findCalls.push(query);
         return {
           sort: (order) => {
@@ -31,17 +31,17 @@ jest.unstable_mockModule('@bayle/common', () => ({
       })
     },
     Tenant: {
-      findOne: jest.fn((query) => {
+      findOne: vi.fn((query) => {
         findOneCalls.push(query);
         return { lean: async () => dbTenant };
       })
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -55,7 +55,7 @@ const { getSharedChargeRegularizations } = await import(
   '../../dist/controllers/chargeregularizations.js'
 );
 
-const makeRes = () => ({ json: jest.fn() });
+const makeRes = () => ({ json: vi.fn() });
 
 describe('shared charge regularizations', () => {
   beforeEach(() => {

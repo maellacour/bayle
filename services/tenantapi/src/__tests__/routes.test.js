@@ -1,18 +1,18 @@
 // Tests the router wiring (compiled output): every endpoint is registered
 // on the expected path/method and wrapped with the async error wrapper.
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-const asyncWrapper = jest.fn((handler) => handler);
+const asyncWrapper = vi.fn((handler) => handler);
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Charges: {},
   Collections: {},
   Deposit: {},
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: { asyncWrapper },
   ServiceError: class ServiceError extends Error {

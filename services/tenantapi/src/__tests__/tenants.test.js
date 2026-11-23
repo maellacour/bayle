@@ -1,20 +1,20 @@
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured).
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let findCalls;
 let findOneCalls;
 let dbTenants;
 let dbTenant;
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
-      find: jest.fn((query) => {
+      find: vi.fn((query) => {
         findCalls.push(query);
         return { populate: async () => dbTenants };
       }),
-      findOne: jest.fn((query) => {
+      findOne: vi.fn((query) => {
         findOneCalls.push(query);
         return { populate: async () => dbTenant };
       })
@@ -22,10 +22,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
   },
   Deposit: {},
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -39,7 +39,7 @@ const { getAllTenants, getOneTenant } = await import(
   '../../dist/controllers/tenants.js'
 );
 
-const makeRes = () => ({ json: jest.fn() });
+const makeRes = () => ({ json: vi.fn() });
 
 describe('tenant portal lookups', () => {
   beforeEach(() => {

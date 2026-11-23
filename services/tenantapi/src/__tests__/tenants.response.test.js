@@ -1,32 +1,32 @@
 // Tests the tenant -> API response mapping (compiled output, like
 // tenants.test.js). The clock is pinned with fake timers so the
 // "last term" (YYYYMMDDHH of now) is stable; moment itself is real.
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbTenant;
 let dbTenants;
 
-const depositInfo = jest.fn(({ guaranty, guarantyPayback, retained } = {}) => ({
+const depositInfo = vi.fn(({ guaranty, guarantyPayback, retained } = {}) => ({
   remaining: Math.max(
     0,
     (guaranty || 0) - (retained || 0) - (guarantyPayback || 0)
   )
 }));
-const retainedAmount = jest.fn(() => 100);
+const retainedAmount = vi.fn(() => 100);
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
-      find: jest.fn(() => ({ populate: async () => dbTenants })),
-      findOne: jest.fn(() => ({ populate: async () => dbTenant }))
+      find: vi.fn(() => ({ populate: async () => dbTenants })),
+      findOne: vi.fn(() => ({ populate: async () => dbTenant }))
     }
   },
   Deposit: { depositInfo, retainedAmount },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -40,7 +40,7 @@ const { getAllTenants, getOneTenant } = await import(
   '../../dist/controllers/tenants.js'
 );
 
-const makeRes = () => ({ json: jest.fn() });
+const makeRes = () => ({ json: vi.fn() });
 
 // now = 2026-06-15T10:30 local => lastTerm = 2026061510, current month
 // starts on 2026-06-01
@@ -197,11 +197,11 @@ const endedTenant = {
 
 describe('tenant response mapping', () => {
   beforeAll(() => {
-    jest.useFakeTimers({ now: NOW });
+    vi.useFakeTimers({ now: NOW });
   });
 
   afterAll(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   beforeEach(() => {
