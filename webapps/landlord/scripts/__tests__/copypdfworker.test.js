@@ -44,6 +44,31 @@ describe('copyPdfWorker', () => {
     expect(copyPdfWorker(path.join(targetDir, 'missing', 'dir'))).toBeTruthy();
   });
 
+  // regression: `yarn dev` runs next as root in the container, and the copy
+  // it writes in the bind-mounted public/ could not be overwritten by a
+  // host-side jest or `next build`, which failed with EACCES
+  it('replaces a stale copy it cannot write to', () => {
+    const stale = path.join(targetDir, PDF_WORKER_FILE);
+    fs.writeFileSync(stale, 'stale worker');
+    fs.chmodSync(stale, 0o444);
+
+    const target = copyPdfWorker(targetDir);
+
+    expect(
+      fs.readFileSync(target).equals(fs.readFileSync(installedWorker))
+    ).toBe(true);
+  });
+
+  it('leaves an up-to-date copy untouched', () => {
+    const target = copyPdfWorker(targetDir);
+    fs.chmodSync(target, 0o444);
+    const { ino, mtimeMs } = fs.statSync(target);
+
+    copyPdfWorker(targetDir);
+
+    expect(fs.statSync(target)).toMatchObject({ ino, mtimeMs });
+  });
+
   it('serves no worker from a CDN anymore', () => {
     const viewer = fs.readFileSync(
       path.join(__dirname, '../../src/components/PdfViewer/PdfViewer.js'),

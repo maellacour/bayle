@@ -15,7 +15,17 @@ function copyPdfWorker(targetDir) {
     PDF_WORKER_FILE
   );
   const target = path.join(targetDir, PDF_WORKER_FILE);
+  if (
+    fs.existsSync(target) &&
+    fs.readFileSync(target).equals(fs.readFileSync(source))
+  ) {
+    return target;
+  }
   fs.mkdirSync(targetDir, { recursive: true });
+  // replace rather than overwrite: under `yarn dev` the container writes the
+  // copy as root in the bind-mounted public/, and the host user cannot open
+  // that file for writing (removing it from its own directory is allowed)
+  fs.rmSync(target, { force: true });
   fs.copyFileSync(source, target);
   return target;
 }
