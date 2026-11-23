@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbAccount;
 let dbTenant;
@@ -12,7 +12,7 @@ const tenantQuery = () => {
   return query;
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Account: { findOne: async () => dbAccount },
     Tenant: { findOne: () => tenantQuery() }

@@ -1,5 +1,5 @@
-import { jest } from '@jest/globals';
 import moment from 'moment';
+import { vi } from 'vitest';
 
 let dbTenant;
 
@@ -12,7 +12,7 @@ const tenantQuery = () => {
   return query;
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: { Tenant: { findOne: () => tenantQuery() } }
 }));
 

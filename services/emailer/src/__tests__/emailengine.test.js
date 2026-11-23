@@ -1,20 +1,20 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-const sendMail = jest.fn().mockResolvedValue({
+const sendMail = vi.fn().mockResolvedValue({
   messageId: 'message-id',
   response: 'ok'
 });
-const createTransport = jest.fn(() => ({ sendMail }));
+const createTransport = vi.fn(() => ({ sendMail }));
 
-jest.unstable_mockModule('nodemailer', () => ({
+vi.doMock('nodemailer', () => ({
   default: { createTransport }
 }));
 
 // fake mailgun.js: records the FormData class, the client options and the
 // messages sent
-const mailgunConstructor = jest.fn();
-const mailgunClient = jest.fn();
-const messagesCreate = jest.fn().mockResolvedValue({
+const mailgunConstructor = vi.fn();
+const mailgunClient = vi.fn();
+const messagesCreate = vi.fn().mockResolvedValue({
   id: '<mailgun-id@mg.example.com>',
   message: 'Queued. Thank you.'
 });
@@ -29,12 +29,12 @@ class FakeMailgun {
   }
 }
 
-jest.unstable_mockModule('mailgun.js', () => ({ default: FakeMailgun }));
+vi.doMock('mailgun.js', () => ({ default: FakeMailgun }));
 
 let envValues = {};
 
-jest.unstable_mockModule('@bayle/common', () => ({
-  Crypto: { decrypt: jest.fn((value) => `decrypted-${value}`) },
+vi.doMock('@bayle/common', () => ({
+  Crypto: { decrypt: vi.fn((value) => `decrypted-${value}`) },
   Service: {
     getInstance: () => ({
       envConfig: { getValues: () => envValues }
@@ -60,7 +60,7 @@ const landlordWithSmtp = (smtp) => ({
 
 describe('sendEmail over SMTP', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     envValues = {};
   });
 
@@ -109,7 +109,7 @@ describe('sendEmail over SMTP', () => {
 
 describe('sendEmail with the landlord email services', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     envValues = {};
   });
 
@@ -236,7 +236,7 @@ describe('sendEmail with the landlord email services', () => {
 
 describe('sendEmail with the app email service', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     envValues = {};
   });
 

@@ -1,18 +1,18 @@
 import fs from 'fs';
-import { jest } from '@jest/globals';
 import os from 'os';
 import { PassThrough } from 'stream';
 import path from 'path';
+import { vi } from 'vitest';
 
-const axiosGet = jest.fn();
+const axiosGet = vi.fn();
 
-jest.unstable_mockModule('axios', () => ({
+vi.doMock('axios', () => ({
   default: { get: axiosGet }
 }));
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'emailer-fetchpdf-'));
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Service: {
     getInstance: () => ({
       envConfig: {
@@ -35,7 +35,7 @@ afterAll(() => {
 
 describe('fetchPDF', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('streams the generated document into the temporary directory', async () => {

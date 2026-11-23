@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'url';
 import i18n from 'i18n';
-import { jest } from '@jest/globals';
 import path from 'path';
+import { vi } from 'vitest';
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Service: {
     getInstance: () => ({
       envConfig: { getValues: () => ({ APP_NAME: 'MicroRealEstate' }) }

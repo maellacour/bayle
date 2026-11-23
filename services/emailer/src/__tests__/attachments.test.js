@@ -1,13 +1,13 @@
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import i18n from 'i18n';
-import { jest } from '@jest/globals';
 import os from 'os';
 import path from 'path';
+import { vi } from 'vitest';
 
-const fetchPDF = jest.fn();
+const fetchPDF = vi.fn();
 
-jest.unstable_mockModule('../emailparts/attachments/fetchpdf.js', () => ({
+vi.doMock('../emailparts/attachments/fetchpdf.js', () => ({
   default: fetchPDF
 }));
 
@@ -29,7 +29,7 @@ afterAll(() => {
 
 describe('email attachments', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('attaches nothing for templates outside the rent document list', async () => {

@@ -1,21 +1,21 @@
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
-const emailerSend = jest.fn(async () => [{ email: 'tenant@x.com' }]);
-const emailerStatus = jest.fn(async () => []);
+const emailerSend = vi.fn(async () => [{ email: 'tenant@x.com' }]);
+const emailerStatus = vi.fn(async () => []);
 
-jest.unstable_mockModule('../emailer.js', () => ({
+vi.doMock('../emailer.js', () => ({
   send: emailerSend,
   status: emailerStatus
 }));
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>

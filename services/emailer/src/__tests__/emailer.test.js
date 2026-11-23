@@ -1,11 +1,11 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let savedEmails;
 let failSaves;
 let sendEmailMock;
 let findCalls = [];
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Email: class Email {
       constructor(doc) {
@@ -25,10 +25,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -43,19 +43,19 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('../emaildata.js', () => ({
+vi.doMock('../emaildata.js', () => ({
   build: async () => ({ landlord: {}, tenant: {} })
 }));
-jest.unstable_mockModule('../emailrecipients.js', () => ({
+vi.doMock('../emailrecipients.js', () => ({
   build: async () => [{ to: 'tenant@example.com', bcc: 'landlord@example.com' }]
 }));
-jest.unstable_mockModule('../emailattachments.js', () => ({
+vi.doMock('../emailattachments.js', () => ({
   build: async () => ({ attachment: [] })
 }));
-jest.unstable_mockModule('../emailcontent.js', () => ({
+vi.doMock('../emailcontent.js', () => ({
   build: async () => ({ subject: 'subject', text: 'text', html: '<p></p>' })
 }));
-jest.unstable_mockModule('../emailengine.js', () => ({
+vi.doMock('../emailengine.js', () => ({
   sendEmail: (...args) => sendEmailMock(...args)
 }));
 
@@ -70,10 +70,10 @@ describe('send email log', () => {
   beforeEach(() => {
     savedEmails = [];
     failSaves = false;
-    sendEmailMock = jest
+    sendEmailMock = vi
       .fn()
       .mockResolvedValue({ id: 'provider-id', message: 'ok' });
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('records a sent email with its realm, recipients and status', async () => {
@@ -96,7 +96,7 @@ describe('send email log', () => {
 
   // regression: a failed send left no trace at all in the email log
   it('records a failed email with the error and rethrows', async () => {
-    sendEmailMock = jest.fn().mockRejectedValue(new Error('smtp down'));
+    sendEmailMock = vi.fn().mockRejectedValue(new Error('smtp down'));
 
     await expect(send()).rejects.toThrow('smtp down');
 
