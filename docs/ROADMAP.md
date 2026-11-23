@@ -63,8 +63,14 @@ Gates everything after it.
 - [ ] ESLint 8 (end of life) to ESLint 10 flat config, typescript-eslint 8.
       Required by Next.js 16 (`next lint` is removed).
 - [ ] Yarn 3 to Yarn 4; TypeScript 6 (drop the root `typescript` pin).
-- [ ] Integration tests against a real MongoDB and Redis: each manager's
-      CRUD, the rent recompute, and cross-organization isolation.
+- [x] Integration tests of the api against a real MongoDB: each manager's
+      CRUD, the rent computation, and cross-organization isolation
+      (`yarn workspace @bayle/api run test:integration`). They found a
+      service crash, a cross-organization read and data loss, all fixed.
+      Not covered: the accounting reports and the email route (needs the
+      emailer).
+- [ ] Integration tests of the authenticator against a real Redis: sign-in,
+      refresh tokens, tenant one-time codes, rate limits.
 - [ ] Gateway tests: routing, CORS, health.
 - [ ] Cypress: stub the geocoder; add rent payment, documents/PDF, tenant
       portal sign-in and settings flows.
