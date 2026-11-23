@@ -98,7 +98,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Storage | Backblaze B2 via `aws-sdk` (S3 API) | Uploaded documents |
 | Charts | `recharts` (landlord) | |
 | Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
-| Tests | Jest in every service + landlord, Cypress (`e2e`, 4 specs) | ≥80% statements per workspace (`node scripts/coverage-report.mjs`); e2e coverage is thin |
+| Tests | Jest in every service + landlord, Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by Jest's `coverageThreshold` (a single-file run fails it: add `--coverage=false`); `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. e2e coverage is thin |
 | Tooling | ESLint 8, Prettier 3, Husky + lint-staged | |
 
 ---

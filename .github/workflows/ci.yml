@@ -26,8 +26,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
       - name: Install dependencies
         run: yarn
+        env:
+          # the images ship their own Chromium
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
 
       - name: Lint
         run: yarn lint
@@ -35,21 +44,48 @@ jobs:
   test:
     runs-on: ubuntu-latest
     needs: setup
+    env:
+      # the images ship their own Chromium, and no unit test launches it
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
       - name: Install dependencies
         run: yarn
 
-      - name: Build shared libraries
-        run: yarn workspace @bayle/common run build
+      # builds types and common too: the common and tenantapi tests run
+      # against the compiled output
+      - name: Build shared libraries and tenantapi
+        run: yarn workspace @bayle/tenantapi run build
 
+      # each service suite fails below 80% statement coverage
       - name: Test common
         run: yarn workspace @bayle/common run test
 
+      - name: Test authenticator
+        run: yarn workspace @bayle/authenticator run test
+
       - name: Test api
         run: yarn workspace @bayle/api run test
+
+      - name: Test tenantapi
+        run: yarn workspace @bayle/tenantapi run test
+
+      - name: Test emailer
+        run: yarn workspace @bayle/emailer run test
+
+      - name: Test pdfgenerator
+        run: yarn workspace @bayle/pdfgenerator run test
+
+      - name: Test landlord
+        run: yarn workspace @bayle/landlord run test
 
       - name: Test cli
         run: yarn workspace @bayle/cli run test

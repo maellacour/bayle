@@ -9,6 +9,9 @@ export default {
 
   coverageReporters: ['text', 'json-summary', 'lcov'],
 
+  // the project's floor (see CLAUDE.md): the run fails below it
+  coverageThreshold: { global: { statements: 80 } },
+
   // the service entrypoint boots express and connects to mongo at import
   // time: it is exercised by the e2e stack, not by unit tests
   coveragePathIgnorePatterns: ['/node_modules/', 'dist/index.js'],

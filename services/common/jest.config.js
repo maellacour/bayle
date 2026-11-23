@@ -9,6 +9,9 @@ export default {
 
   coverageReporters: ['text', 'json-summary', 'lcov'],
 
+  // the project's floor (see CLAUDE.md): the run fails below it
+  coverageThreshold: { global: { statements: 80 } },
+
   // the service bootstrap and the mongo/redis clients hold live
   // connections: they are exercised by the e2e stack, not by unit tests
   coveragePathIgnorePatterns: ['/node_modules/', 'dist/utils/service.js', 'dist/utils/mongoclient.js', 'dist/utils/redisclient.js'],
