@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import * as BL from '../businesslogic/index.js';
 import moment from 'moment';
 

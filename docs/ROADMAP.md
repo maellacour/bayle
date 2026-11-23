@@ -63,8 +63,12 @@ Gates everything after it.
       Same test counts everywhere. Coverage reads 1 to 5 points lower with
       the same code uncovered: Jest's v8 mode counted every physical line,
       Vitest counts executable statements.
-- [ ] ESLint 8 (end of life) to ESLint 10 flat config, typescript-eslint 8.
-      Required by Next.js 16 (`next lint` is removed).
+- [x] ESLint 8 (end of life) to ESLint 10 flat config, typescript-eslint 8,
+      `eslint-plugin-import-x` (`eslint-plugin-import` stops at ESLint 9):
+      services, types, cli, e2e and commonui, on a shared `eslint.base.mjs`.
+      The two Next.js apps follow with Next 16 (see step 3): Next 15's
+      `eslint-config-next` and `eslint-plugin-react` stop at ESLint 9, which
+      is itself out of support, so there was no point stopping there.
 - [ ] Yarn 3 to Yarn 4; TypeScript 6 (drop the root `typescript` pin).
 - [x] Integration tests of the api against a real MongoDB: each manager's
       CRUD, the rent computation, and cross-organization isolation
@@ -86,6 +90,8 @@ Gates everything after it.
       replace the archived `@react-pdf-viewer` (removes the webpack alias
       that blocks Turbopack), `middleware` to `proxy` in the tenant app,
       replace `next-runtime-env` with the landlord's runtime env mechanism.
+      Their lint moves to ESLint 10 flat config on `eslint.base.mjs` with
+      `eslint-config-next` 16 (`next lint` is removed).
 
 ## 4. Runtime upgrades
 

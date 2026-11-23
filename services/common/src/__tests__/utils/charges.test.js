@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured). Pure charge-regularization maths: no mocks needed.
 const {

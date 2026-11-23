@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured). jsonwebtoken and the Realm model are mocked: the first does
 // not load on recent Node versions, the second would register mongoose

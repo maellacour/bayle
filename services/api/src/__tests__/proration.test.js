@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import * as BL from '../businesslogic/index.js';
 import * as Contract from '../managers/contract.js';
 import { occupancyFraction, round2 } from '../businesslogic/prorate.js';

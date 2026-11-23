@@ -1,5 +1,5 @@
 import { Crypto, Service } from '@bayle/common';
-// eslint-disable-next-line import/no-unresolved -- exports map without a main field, not understood by the import resolver
+// eslint-disable-next-line import-x/no-unresolved -- exports map with node/browser conditions only, not understood by the import resolver
 import Mailgun from 'mailgun.js';
 import nodemailer from 'nodemailer';
 

@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured). The logger is mocked to assert what gets logged; axios is the
 // real module: the registered handlers are invoked directly from the

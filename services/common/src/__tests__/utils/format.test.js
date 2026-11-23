@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured).
 const { formatCurrency, formatNumber } = await import(

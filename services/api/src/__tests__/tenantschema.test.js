@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 
 // Import the real Mongoose collections directly (bypassing
 // @bayle/common's main entry point, which pulls in

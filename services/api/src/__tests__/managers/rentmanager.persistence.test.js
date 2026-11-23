@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import mongoose from 'mongoose';
 import { vi } from 'vitest';
 

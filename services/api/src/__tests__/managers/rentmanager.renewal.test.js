@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import moment from 'moment';
 import { vi } from 'vitest';
 

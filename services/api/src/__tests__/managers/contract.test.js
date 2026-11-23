@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import * as Contract from '../../managers/contract.js';
 import moment from 'moment';
 

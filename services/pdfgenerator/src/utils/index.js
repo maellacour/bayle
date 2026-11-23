@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-unresolved -- pure-ESM exports map, not understood by the import resolver
 import { fileTypeFromFile } from 'file-type';
 import path from 'path';
 import sfn from 'sanitize-filename';

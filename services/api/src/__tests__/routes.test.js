@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import express from 'express';
 import request from 'supertest';
 import { vi } from 'vitest';

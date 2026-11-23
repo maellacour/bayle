@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import { vi } from 'vitest';
 
 const YEAR = 2026;

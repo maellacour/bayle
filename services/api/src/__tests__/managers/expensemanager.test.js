@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import { vi } from 'vitest';
 
 // Capture what the manager tries to persist / query so we can assert the

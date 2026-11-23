@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 import { vi } from 'vitest';
 
 // Import the real Mongoose collections directly (bypassing

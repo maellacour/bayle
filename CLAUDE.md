@@ -99,7 +99,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Charts | `recharts` (landlord) | |
 | Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
 | Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. e2e coverage is thin |
-| Tooling | ESLint 8, Prettier 3, Husky + lint-staged | |
+| Tooling | ESLint 10 flat config, Prettier 3, Husky + lint-staged | Each workspace's `eslint.config.mjs` builds on the root `eslint.base.mjs` (`javascript()` / `typescript()`; import rules via `eslint-plugin-import-x`). The Next.js apps keep ESLint 8 and `.eslintrc` until Next 16: don't add an `eslint.config.*` at the root, ESLint 8 would switch them to flat config |
 
 ---
 

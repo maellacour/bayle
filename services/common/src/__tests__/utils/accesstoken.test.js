@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // needAccessToken against the real jsonwebtoken (middlewares.test.js mocks
 // it to control the decoded payload): these cases check the signature,
 // expiry and algorithm handling the API relies on.
