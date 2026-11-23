@@ -15,3 +15,15 @@
 
 import './commands';
 import './i18n';
+
+// The property map geocodes addresses with OpenStreetMap's Nominatim and
+// draws OpenStreetMap tiles: answer both locally so the suite does not
+// depend on (nor load) a third-party service.
+beforeEach(() => {
+  cy.intercept('GET', 'https://nominatim.openstreetmap.org/search*', {
+    fixture: 'geocoding.json'
+  });
+  cy.intercept('GET', 'https://*.tile.openstreetmap.org/**', {
+    fixture: 'tile.png'
+  });
+});
