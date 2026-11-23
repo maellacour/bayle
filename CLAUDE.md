@@ -82,7 +82,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 
 | Layer | Tech | Notes |
 |---|---|---|
-| Monorepo | Yarn 3 workspaces (`yarn@3.3.0`) | Workspaces: `cli`, `e2e`, `services/*`, `webapps/*`, `types` |
+| Monorepo | Yarn 4 workspaces (`yarn@4.18.1`, `node-modules` linker, per-project cache) | Workspaces: `cli`, `e2e`, `services/*`, `webapps/*`, `types`. The global `yarn` 1.x delegates to `.yarn/releases` through `yarnPath`; `workspaces foreach` needs `--all` |
 | Runtime | Node.js 24 (`engines: v24`) | Images: `node:24-bookworm-slim` / `node:24-alpine3.22` (api, pdfgenerator) to build, distroless `nodejs24-debian12` to run |
 | Backend | Express 4 + Mongoose 6 | ESM everywhere (`"type": "module"`) |
 | Database | MongoDB 7 | Data volume in `./data/mongodb` |
@@ -249,7 +249,7 @@ Ports: gateway `8080`, authenticator `8000`, api `8200`, tenantapi `8250`, pdfge
 ## Running the Project
 
 ```bash
-# Install deps (Yarn 3 workspaces)
+# Install deps (Yarn 4 workspaces)
 yarn
 
 # DEV — hot reload, logs in console, resetservice enabled

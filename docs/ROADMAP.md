@@ -69,7 +69,8 @@ Gates everything after it.
       The two Next.js apps follow with Next 16 (see step 3): Next 15's
       `eslint-config-next` and `eslint-plugin-react` stop at ESLint 9, which
       is itself out of support, so there was no point stopping there.
-- [ ] Yarn 3 to Yarn 4; TypeScript 6 (drop the root `typescript` pin).
+- [x] Yarn 3 to Yarn 4.
+- [ ] TypeScript 6 (drop the root `typescript` pin).
 - [x] Integration tests of the api against a real MongoDB: each manager's
       CRUD, the rent computation, and cross-organization isolation
       (`yarn workspace @bayle/api run test:integration`). They found a

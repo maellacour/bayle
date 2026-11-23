@@ -5,7 +5,6 @@ WORKDIR /usr/app
 COPY package.json .
 COPY .yarnrc.yml .
 COPY yarn.lock .
-COPY .yarn/plugins .yarn/plugins
 COPY .yarn/releases .yarn/releases
 COPY types/package.json types/package.json
 COPY webapps/tenant/package.json webapps/tenant/package.json
