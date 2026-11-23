@@ -8,7 +8,11 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES6",
-    "outDir": "dist"
+    "outDir": "dist",
+    "rootDir": "./src",
+    // TypeScript 6 writes it next to the tsconfig: keep it in dist/, which the
+    // clean scripts remove
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo"
   },
   "include": ["src/**/*"]
 }

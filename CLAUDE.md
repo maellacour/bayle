@@ -87,7 +87,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Backend | Express 4 + Mongoose 6 | ESM everywhere (`"type": "module"`) |
 | Database | MongoDB 7 | Data volume in `./data/mongodb` |
 | Cache / sessions | Redis 7.4 | Refresh tokens, OTP, app credentials |
-| Types | TypeScript 5.5 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS |
+| Types | TypeScript 6.0 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS. The tsconfigs set `rootDir: ./src` (TS 6 defaults it to the tsconfig folder, which would move the output to `dist/src`) |
 | Landlord UI | Next.js 15 **pages router**, React 18 | Tailwind 3 + shadcn/radix (`src/components/ui`); MUI is gone |
 | Tenant UI | Next.js 15 **app router**, React 19, TS | Tailwind 3 + shadcn/radix, `react-hook-form` + zod |
 | Landlord state | `mobx` 6 + `@tanstack/react-query` 5 | Hybrid: react-query drives fetching/caching, but its query functions call MobX store methods (`src/utils/restcalls.js`), so the data lives in both |

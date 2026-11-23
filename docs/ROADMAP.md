@@ -70,7 +70,8 @@ Gates everything after it.
       `eslint-config-next` and `eslint-plugin-react` stop at ESLint 9, which
       is itself out of support, so there was no point stopping there.
 - [x] Yarn 3 to Yarn 4.
-- [ ] TypeScript 6 (drop the root `typescript` pin).
+- [x] TypeScript 6 (drop the root `typescript` pin). TypeScript 7 (the native
+      compiler) waits for typescript-eslint, which stops below 6.1.
 - [x] Integration tests of the api against a real MongoDB: each manager's
       CRUD, the rent computation, and cross-organization isolation
       (`yarn workspace @bayle/api run test:integration`). They found a

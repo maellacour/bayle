@@ -909,7 +909,7 @@ __metadata:
     rimraf: "npm:6.0.1"
     supertest: "npm:6.1.3"
     testcontainers: "npm:12.2.1"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -933,7 +933,7 @@ __metadata:
     rimraf: "npm:6.0.1"
     supertest: "npm:6.1.3"
     testcontainers: "npm:12.2.1"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -987,7 +987,7 @@ __metadata:
     npm-run-all: "npm:4.1.5"
     redis: "npm:4.6.10"
     rimraf: "npm:6.0.1"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
     winston: "npm:3.13.1"
@@ -1035,7 +1035,7 @@ __metadata:
     npm-run-all: "npm:4.1.5"
     rimraf: "npm:6.0.1"
     supertest: "npm:6.1.3"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -1058,7 +1058,7 @@ __metadata:
     rimraf: "npm:6.0.1"
     supertest: "npm:6.1.3"
     tsx: "npm:3.14.0"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -1170,7 +1170,7 @@ __metadata:
     rimraf: "npm:6.0.1"
     sanitize-filename: "npm:1.6.3"
     supertest: "npm:6.1.3"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -1186,7 +1186,7 @@ __metadata:
     npm-run-all: "npm:4.1.5"
     rimraf: "npm:6.0.1"
     tsx: "npm:3.14.0"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -1240,7 +1240,7 @@ __metadata:
     tailwind-merge: "npm:2.5.2"
     tailwindcss: "npm:3.4.10"
     tailwindcss-animate: "npm:1.0.7"
-    typescript: "npm:5.7.3"
+    typescript: "npm:6.0.3"
     usehooks-ts: "npm:3.1.1"
     vaul: "npm:1.1.2"
     zod: "npm:3.24.2"
@@ -1259,7 +1259,7 @@ __metadata:
     npm-run-all: "npm:4.1.5"
     rimraf: "npm:6.0.1"
     tsx: "npm:3.14.0"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"
   languageName: unknown
@@ -1273,7 +1273,7 @@ __metadata:
     eslint: "npm:10.14.0"
     npm-run-all: "npm:4.1.5"
     rimraf: "npm:6.0.1"
-    typescript: "npm:5.5.4"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -17653,23 +17653,43 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:5.5.4":
-  version: 5.5.4
-  resolution: "typescript@npm:5.5.4"
+"typescript@npm:4.5.2":
+  version: 4.5.2
+  resolution: "typescript@npm:4.5.2"
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
-  checksum: 10/1689ccafef894825481fc3d856b4834ba3cc185a9c2878f3c76a9a1ef81af04194849840f3c69e7961e2312771471bb3b460ca92561e1d87599b26c37d0ffb6f
+  checksum: 10/477935930ae75e2b5b06c283175ed1a899c2330d9c4422047821c5592ccb6e72a620285279b738f69ff3234d17368cce07cae91c5890b6d42134275eb643b59a
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@npm%3A5.5.4#optional!builtin<compat/typescript>":
-  version: 5.5.4
-  resolution: "typescript@patch:typescript@npm%3A5.5.4#optional!builtin<compat/typescript>::version=5.5.4&hash=379a07"
+"typescript@npm:6.0.3":
+  version: 6.0.3
+  resolution: "typescript@npm:6.0.3"
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
-  checksum: 10/746fdd0865c5ce4f15e494c57ede03a9e12ede59cfdb40da3a281807853fe63b00ef1c912d7222143499aa82f18b8b472baa1830df8804746d09b55f6cf5b1cc
+  checksum: 10/0ef2357a4cffd916b52b683a021cdab0f81eea4e9aa35f2d254581c9a5106da02224e3392e1b0ed42b7a48f80c966e5f52b8e1a27941fa0523c1705a9c2e0330
+  languageName: node
+  linkType: hard
+
+"typescript@patch:typescript@npm%3A4.5.2#optional!builtin<compat/typescript>":
+  version: 4.5.2
+  resolution: "typescript@patch:typescript@npm%3A4.5.2#optional!builtin<compat/typescript>::version=4.5.2&hash=f1b8ea"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/7f1707766d9835f54358774b40ce67aaef9619597732d8633274d21e24e714b14e06ea30997181eb4c14a815898c35915bd22448546440a2daa602e027f36018
+  languageName: node
+  linkType: hard
+
+"typescript@patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>":
+  version: 6.0.3
+  resolution: "typescript@patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/22b67a18dafedf9b1468b64ca20d9aa02ea61d449b65413d8aa6552aeb63f52ef369e86beb25b6b4c91a803d9726ee5c196f391a9b64201263263410a4223ee6
   languageName: node
   linkType: hard
 
