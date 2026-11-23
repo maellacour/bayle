@@ -14,7 +14,14 @@ export default {
 
   // the service entrypoint boots express and connects to mongo/redis at
   // import time: it is exercised by the e2e stack, not by unit tests
-  coveragePathIgnorePatterns: ['/node_modules/', 'src/index.js'],
+  coveragePathIgnorePatterns: [
+    '/node_modules/',
+    'src/index.js',
+    'src/__integration__/'
+  ],
+
+  // integration tests need docker: `yarn test:integration`
+  testPathIgnorePatterns: ['/node_modules/', '/src/__integration__/'],
 
   // An array of glob patterns indicating a set of files for which coverage information should be collected
   collectCoverageFrom: ['./src/**/*.js'],

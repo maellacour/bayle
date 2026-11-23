@@ -1,0 +1,76 @@
+// Starts the landlord api as production assembles it (Service bootstrap:
+// request parsers, mongo sanitizer, the real auth and organization
+// middlewares, error handler) on a database of its own, without listening:
+// supertest drives the express app directly.
+import {
+  Collections,
+  EnvironmentConfig,
+  Middlewares,
+  Service
+} from '@bayle/common';
+import jwt from 'jsonwebtoken';
+import { randomUUID } from 'crypto';
+import request from 'supertest';
+import routes from '../routes.js';
+
+const ACCESS_TOKEN_SECRET = 'integration-access-token-secret';
+// the api serves its routes under /api/v2 (the gateway's API_URL ends with it)
+export const API = '/api/v2';
+
+export async function startApi() {
+  const service = Service.getInstance(
+    new EnvironmentConfig({
+      MONGO_URL: `${process.env.IT_MONGO_URL}/it_${randomUUID().replaceAll('-', '')}`,
+      ACCESS_TOKEN_SECRET,
+      // nothing listens there: calls to the other services fail fast
+      EMAILER_URL: 'http://127.0.0.1:9/emailer',
+      PDFGENERATOR_URL: 'http://127.0.0.1:9/pdfgenerator'
+    })
+  );
+  await service.init({ name: 'api', useMongo: true, useAxios: true });
+  await service.mongoClient.connect();
+  service.expressServer.use(routes());
+  service.expressServer.use(Middlewares.errorHandler);
+
+  return {
+    app: service.expressServer,
+    async stop() {
+      await Collections.Realm.db.dropDatabase();
+      await service.mongoClient.disconnect();
+    }
+  };
+}
+
+// An organization with one administrator, and an http client acting as that
+// administrator on that organization.
+export async function createLandlord(app, name) {
+  const email = `${name}@example.com`;
+  const realm = await Collections.Realm.create({
+    name,
+    members: [{ name, email, role: 'administrator', registered: true }],
+    locale: 'en',
+    currency: 'EUR'
+  });
+  const realmId = String(realm._id);
+  const token = jwt.sign({ account: { email } }, ACCESS_TOKEN_SECRET, {
+    expiresIn: '5m'
+  });
+
+  const withAuth = (req, organizationId = realmId) =>
+    req
+      .set('authorization', `Bearer ${token}`)
+      .set('organizationid', organizationId);
+
+  return {
+    realmId,
+    email,
+    get: (url, organizationId) =>
+      withAuth(request(app).get(API + url), organizationId),
+    post: (url, body, organizationId) =>
+      withAuth(request(app).post(API + url), organizationId).send(body),
+    patch: (url, body, organizationId) =>
+      withAuth(request(app).patch(API + url), organizationId).send(body),
+    delete: (url, organizationId) =>
+      withAuth(request(app).delete(API + url), organizationId)
+  };
+}
