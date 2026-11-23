@@ -1,4 +1,9 @@
-import { API, createLandlord, startApi } from './harness.js';
+import {
+  ACCESS_TOKEN_SECRET,
+  API,
+  createLandlord,
+  startApi
+} from './harness.js';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 
@@ -32,6 +37,24 @@ describe('authentication', () => {
       .set('organizationid', alice.realmId);
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe('tenant sessions', () => {
+  // the tenant portal's session token is signed with the same secret as the
+  // landlord tokens: the role must keep it out of the landlord api
+  it('refuses a tenant session cookie', async () => {
+    const sessionToken = jwt.sign(
+      { account: { email: 'tenant@example.com', role: 'tenant' } },
+      ACCESS_TOKEN_SECRET
+    );
+
+    const res = await request(api.app)
+      .get(`${API}/tenants`)
+      .set('cookie', `sessionToken=${sessionToken}`)
+      .set('organizationid', alice.realmId);
+
+    expect(res.status).toBe(403);
   });
 });
 

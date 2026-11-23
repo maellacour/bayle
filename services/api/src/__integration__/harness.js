@@ -16,7 +16,7 @@ import { randomUUID } from 'crypto';
 import request from 'supertest';
 import routes from '../routes.js';
 
-const ACCESS_TOKEN_SECRET = 'integration-access-token-secret';
+export const ACCESS_TOKEN_SECRET = 'integration-access-token-secret';
 // the api serves its routes under /api/v2 (the gateway's API_URL ends with it)
 export const API = '/api/v2';
 
