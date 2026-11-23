@@ -6,6 +6,10 @@
 import { jest } from '@jest/globals';
 
 let dbRealms;
+// organization ids are ObjectIds: the middleware refuses anything else
+const REALM_A = '64b7f0c2a1b2c3d4e5f6000a';
+const REALM_B = '64b7f0c2a1b2c3d4e5f6000b';
+const UNKNOWN_REALM = '64b7f0c2a1b2c3d4e5f6ffff';
 const jwtVerify = jest.fn();
 
 jest.unstable_mockModule('jsonwebtoken', () => ({
@@ -135,7 +139,7 @@ describe('needAccessToken', () => {
 
   it('sets a service principal for internal service tokens', () => {
     jwtVerify.mockReturnValue({
-      service: { serviceId: 'svc-1', realmId: 'realm-a', role: 'administrator' }
+      service: { serviceId: 'svc-1', realmId: REALM_A, role: 'administrator' }
     });
     const req = makeReq({ authorization: 'Bearer tok' });
     const next = jest.fn();
@@ -145,7 +149,7 @@ describe('needAccessToken', () => {
     expect(req.user).toEqual({
       type: 'service',
       serviceId: 'svc-1',
-      realmId: 'realm-a',
+      realmId: REALM_A,
       role: 'administrator'
     });
     expect(next).toHaveBeenCalled();
@@ -171,12 +175,12 @@ describe('checkOrganization', () => {
   beforeEach(() => {
     dbRealms = [
       {
-        _id: 'realm-a',
+        _id: REALM_A,
         members: [{ email: 'landlord@a.com', role: 'administrator' }],
         applications: []
       },
       {
-        _id: 'realm-b',
+        _id: REALM_B,
         members: [{ email: 'other@b.com', role: 'administrator' }],
         applications: []
       }
@@ -187,7 +191,7 @@ describe('checkOrganization', () => {
   it('resolves the realm and role for a member of the organization', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: { ...landlord }
     });
     const next = jest.fn();
@@ -195,7 +199,7 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
     expect(next).toHaveBeenCalled();
-    expect(req.realm._id).toEqual('realm-a');
+    expect(req.realm._id).toEqual(REALM_A);
     expect(req.user.role).toEqual('administrator');
   });
 
@@ -204,7 +208,7 @@ describe('checkOrganization', () => {
   it('rejects an organization the user is not a member of', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-b',
+      organizationid: REALM_B,
       user: { ...landlord }
     });
     const res = makeRes();
@@ -221,7 +225,7 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(
       makeReq({
         authorization: 'Bearer tok',
-        organizationid: 'nope',
+        organizationid: UNKNOWN_REALM,
         user: { ...landlord }
       }),
       res,
@@ -238,13 +242,54 @@ describe('checkOrganization', () => {
     expect(res2.sendStatus).toHaveBeenCalledWith(404);
   });
 
+  // regression: the malformed id reached the realm query, which threw; the
+  // rejection was unhandled and Node exited, taking the service down
+  it('rejects a malformed organization id without querying it', async () => {
+    const Realm = (await import('../../../dist/collections/realm.js')).default;
+    const res = makeRes();
+    const next = jest.fn();
+
+    await Middlewares.checkOrganization()(
+      makeReq({
+        authorization: 'Bearer tok',
+        organizationid: 'not-an-id',
+        user: { ...landlord }
+      }),
+      res,
+      next
+    );
+
+    expect(res.sendStatus).toHaveBeenCalledWith(404);
+    expect(Realm.findOne).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('hands a failed realm query to the error handler', async () => {
+    const Realm = (await import('../../../dist/collections/realm.js')).default;
+    const failure = new Error('connection lost');
+    Realm.find.mockRejectedValueOnce(failure);
+    const next = jest.fn();
+
+    await Middlewares.checkOrganization()(
+      makeReq({
+        authorization: 'Bearer tok',
+        organizationid: REALM_A,
+        user: { ...landlord }
+      }),
+      makeRes(),
+      next
+    );
+
+    expect(next).toHaveBeenCalledWith(failure);
+  });
+
   // contract relied upon by the services: a tenant cookie session skips the
   // organization resolution entirely, so req.realm stays unset and every
   // landlord-only route must additionally check the role and req.realm
   it('skips organization checks for tenant cookie sessions', async () => {
     const req = makeReq({
       cookies: { sessionToken: 'tok' },
-      organizationid: 'realm-b',
+      organizationid: REALM_B,
       user: { type: 'user', email: 'tenant@x.com', role: 'tenant' }
     });
     const next = jest.fn();
@@ -266,7 +311,7 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
     expect(next).toHaveBeenCalled();
-    expect(req.realms.map(({ _id }) => _id)).toEqual(['realm-a']);
+    expect(req.realms.map(({ _id }) => _id)).toEqual([REALM_A]);
     expect(req.realm).toBeUndefined();
   });
 
@@ -274,7 +319,7 @@ describe('checkOrganization', () => {
     dbRealms[0].applications = [{ clientId: 'app-1', role: 'operator' }];
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: { type: 'application', clientId: 'app-1' }
     });
     const next = jest.fn();
@@ -282,14 +327,14 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
     expect(next).toHaveBeenCalled();
-    expect(req.realm._id).toEqual('realm-a');
+    expect(req.realm._id).toEqual(REALM_A);
     expect(req.user.role).toEqual('operator');
   });
 
   it('rejects an application with an unknown clientId', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: { type: 'application', clientId: 'ghost' }
     });
     const res = makeRes();
@@ -306,7 +351,7 @@ describe('checkOrganization', () => {
     dbRealms[0].applications = [{ clientId: 'app-1', role: 'operator' }];
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-b',
+      organizationid: REALM_B,
       user: { type: 'application', clientId: 'app-1' }
     });
     const res = makeRes();
@@ -320,7 +365,7 @@ describe('checkOrganization', () => {
     dbRealms[0].applications = [{ clientId: 'app-1' }];
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: { type: 'application', clientId: 'app-1' }
     });
     const res = makeRes();
@@ -335,11 +380,11 @@ describe('checkOrganization', () => {
   it('resolves the realm of a service from the realmId of its token', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: {
         type: 'service',
         serviceId: 'svc-1',
-        realmId: 'realm-a',
+        realmId: REALM_A,
         role: 'administrator'
       }
     });
@@ -348,7 +393,7 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
     expect(next).toHaveBeenCalled();
-    expect(req.realm._id).toEqual('realm-a');
+    expect(req.realm._id).toEqual(REALM_A);
     // the service role comes from the token, not from the realm
     expect(req.user.role).toEqual('administrator');
   });
@@ -356,7 +401,7 @@ describe('checkOrganization', () => {
   it('rejects a service bound to an unknown realm', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: {
         type: 'service',
         serviceId: 'svc-1',
@@ -377,7 +422,7 @@ describe('checkOrganization', () => {
   it('rejects an unknown principal type with a 500', async () => {
     const req = makeReq({
       authorization: 'Bearer tok',
-      organizationid: 'realm-a',
+      organizationid: REALM_A,
       user: { type: 'robot' }
     });
     const res = makeRes();

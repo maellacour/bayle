@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- Any signed-in landlord could crash the api, emailer, pdfgenerator, tenantapi or authenticator service with a single request carrying a malformed organization id: the failed lookup was never handled, and Node exits on an unhandled error. A malformed id is now answered with "not found", and a failed organization lookup with an error response, without stopping the service.
 - Generating a rent document (invoice, rent call, payment history...) now requires the tenant to belong to the caller's organization: the route accepted any tenant id, letting an authenticated user read another organization's rent documents, including the landlord's bank details and signature. From the tenant portal, a tenant can only generate documents about their own record.
 - Every pdfgenerator route other than document generation now rejects tenant sessions, which could previously list, modify or delete the documents and templates of an arbitrary organization by naming it in a header.
 - Files read, deleted or linked under the uploads volume (landlord signature, scanned documents) must now live in the caller organization's own upload folder. This closes a cross-organization file read/delete through the signature and document routes, and an arbitrary-file read where a crafted `signature` value was embedded base64 into a generated PDF.
