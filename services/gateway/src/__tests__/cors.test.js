@@ -49,12 +49,17 @@ describe('CORS', () => {
     );
   });
 
-  it.each(['https://evil.com', 'https://mre.example.com.evil.com'])(
-    'refuses the foreign origin %s',
-    async (origin) => {
-      const res = await preflight('/api/v2/tenants', origin);
+  // regression: the domain was put in the origin regex unescaped, so each
+  // of its dots matched any character: anyone could register a lookalike
+  // domain and get credentialed CORS access
+  it.each([
+    'https://evil.com',
+    'https://mre.example.com.evil.com',
+    'https://mre-example.com',
+    'https://phishing.mrexexample.com'
+  ])('refuses the foreign origin %s', async (origin) => {
+    const res = await preflight('/api/v2/tenants', origin);
 
-      expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    }
-  );
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });

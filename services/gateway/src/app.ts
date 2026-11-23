@@ -40,8 +40,11 @@ function configureCORS(application: Express.Application) {
     if (config.DOMAIN_URL) {
       domain = URLUtils.destructUrl(config.DOMAIN_URL).domain;
     }
+    // escaped: each dot of the domain would otherwise match any character,
+    // and a lookalike domain (mre-example.com for mre.example.com) pass
+    const escapedDomain = String(domain).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const corsOptions = {
-      origin: new RegExp(`^https?://(.*\\.)?${domain}$`),
+      origin: new RegExp(`^https?://(.*\\.)?${escapedDomain}$`),
       methods: 'GET,POST,PUT,PATCH,DELETE',
       allowedHeaders:
         //',If-Modified-Since,Range, DNT',
