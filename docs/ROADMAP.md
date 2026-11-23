@@ -33,7 +33,7 @@ Done before this roadmap: Node.js 24 (Node 20 was end of life), Next.js
 Small, independent changes; unit tests plus the Cypress suite as a final
 check.
 
-- [ ] `jsonwebtoken` 9.0.3: moves to `jws` 4, which removes the
+- [x] `jsonwebtoken` 9.0.3: moves to `jws` 4, which removes the
       `buffer-equal-constant-time` load-time crash on Node 26 and the
       CVE-2025-65945 flag on `jws` 3.
 - [ ] `http-proxy-middleware` 2.0.12 in the gateway (CVE-2025-32996,

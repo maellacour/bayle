@@ -56,8 +56,8 @@ jest.unstable_mockModule('axios', () => ({
   default: { post: jest.fn(async () => ({ status: 200 })) }
 }));
 
-// jsonwebtoken pulls buffer-equal-constant-time, which does not load on
-// recent Node versions; the token contents are not what is under test here
+// token contents are not what is under test here (signature, expiry and
+// algorithm checks run against the real library in common's accesstoken tests)
 jest.unstable_mockModule('jsonwebtoken', () => ({
   default: {
     sign: jest.fn(() => 'signed-session-token'),

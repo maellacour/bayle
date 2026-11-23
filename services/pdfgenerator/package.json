@@ -40,7 +40,7 @@
     "file-url": "3.0.0",
     "fs-extra": "10.1.0",
     "i18n": "0.14.2",
-    "jsonwebtoken": "9.0.0",
+    "jsonwebtoken": "9.0.3",
     "locale": "0.1.0",
     "moment": "2.29.4",
     "multer": "2.5.0",

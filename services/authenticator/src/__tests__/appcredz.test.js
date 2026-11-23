@@ -58,8 +58,8 @@ jest.unstable_mockModule('axios', () => ({ default: { post: jest.fn() } }));
 jest.unstable_mockModule('bcrypt', () => ({
   default: { compare: bcryptCompare, hash: jest.fn() }
 }));
-// jsonwebtoken pulls buffer-equal-constant-time, which does not load on
-// recent Node versions
+// token contents are not what is under test here (signature, expiry and
+// algorithm checks run against the real library in common's accesstoken tests)
 jest.unstable_mockModule('jsonwebtoken', () => ({
   default: { sign: jwtSign, verify: jwtVerify, TokenExpiredError: class {} }
 }));

@@ -1,5 +1,4 @@
 import * as Express from 'express';
-import * as JWT from 'jsonwebtoken';
 import {
   ApplicationServicePrincipal,
   CollectionTypes,
@@ -11,6 +10,9 @@ import {
   ServiceResponse,
   UserServicePrincipal
 } from '@bayle/types';
+// default import: Node only detects the first key of jsonwebtoken's CommonJS
+// exports, so a namespace import has no `verify` since 9.0.3
+import JWT, { type JwtPayload } from 'jsonwebtoken';
 import logger from './logger.js';
 import Realm from '../collections/realm.js';
 import ServiceError from './serviceerror.js';
@@ -88,10 +90,7 @@ export function needAccessToken(
     }
 
     try {
-      const decoded = JWT.verify(
-        accessToken,
-        accessTokenSecret
-      ) as JWT.JwtPayload;
+      const decoded = JWT.verify(accessToken, accessTokenSecret) as JwtPayload;
       if (decoded.account) {
         const user: UserServicePrincipal = {
           type: 'user',
