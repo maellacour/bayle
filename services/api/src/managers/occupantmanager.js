@@ -381,15 +381,15 @@ export async function update(req, res) {
       throw new ServiceError(e, 409);
     }
   } else {
-    const paidRents =
-      newOccupant.rents?.some(
-        (rent) =>
-          (rent.payments &&
-            rent.payments.some((payment) => payment.amount > 0)) ||
-          rent.discounts.some((discount) => discount.origin === 'settlement')
-      ) || [];
+    // dropping the rents would erase the payments already recorded: check
+    // the stored rents (the request carries none)
+    const hasPaidRents = originalOccupant.rents?.some(
+      (rent) =>
+        rent.payments?.some((payment) => payment.amount > 0) ||
+        rent.discounts?.some((discount) => discount.origin === 'settlement')
+    );
 
-    if (paidRents.length) {
+    if (hasPaidRents) {
       throw new ServiceError(
         'impossible to update tenant some rents have been paid',
         409

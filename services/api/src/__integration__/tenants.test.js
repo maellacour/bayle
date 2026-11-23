@@ -130,6 +130,25 @@ describe('tenants', () => {
     expect((await alice.get(`/tenants/${_id}`)).body._id).toBe(_id);
   });
 
+  // regression: without rent data (here, no property left) the rents are
+  // dropped; the guard meant to refuse that once a rent is paid could never
+  // fire, and the payment history was silently erased
+  it('refuses to drop the rents of a tenant who has paid rent', async () => {
+    const { tenant } = await setUp(alice);
+    const { _id } = (await alice.post('/tenants', tenant)).body;
+    await pay(alice, _id, 2026010100, 750);
+
+    const res = await alice.patch(`/tenants/${_id}`, {
+      ...tenant,
+      _id,
+      properties: []
+    });
+
+    expect(res.status).toBe(409);
+    const { rents } = (await alice.get(`/rents/tenant/${_id}`)).body;
+    expect(rents[0].payments).toMatchObject([{ amount: 750 }]);
+  });
+
   it('refuses to delete a lease used by a tenant', async () => {
     const { tenant, lease } = await setUp(alice);
     await alice.post('/tenants', tenant);
