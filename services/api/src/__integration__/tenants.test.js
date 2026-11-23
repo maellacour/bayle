@@ -111,6 +111,15 @@ describe('tenants', () => {
     );
   });
 
+  // regression: an unknown or deleted tenant reached the response builder,
+  // which threw a TypeError (500); the landlord app reloading a deleted
+  // tenant's page got that 500
+  it('answers 404 for a tenant that does not exist', async () => {
+    const res = await alice.get('/tenants/64b7f0c2a1b2c3d4e5f6ffff');
+
+    expect(res.status).toBe(404);
+  });
+
   it('requires a name', async () => {
     const { tenant } = await setUp(alice);
 
@@ -178,6 +187,7 @@ describe('tenants across organizations', () => {
     ).not.toContain(aliceTenant._id);
 
     const res = await bob.get(`/tenants/${aliceTenant._id}`);
+    expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain('Tom Tenant');
   });
 

@@ -499,7 +499,10 @@ export async function all(req, res) {
 export async function one(req, res) {
   const occupantId = req.params.id;
   const tenants = await _fetchTenants(req.realm._id, occupantId);
-  res.json(FD.toOccupantData(tenants.length ? tenants[0] : null));
+  if (!tenants.length) {
+    throw new ServiceError('tenant not found', 404);
+  }
+  res.json(FD.toOccupantData(tenants[0]));
 }
 
 export async function overview(req, res) {
