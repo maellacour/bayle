@@ -46,6 +46,19 @@ describe('properties', () => {
   });
 });
 
+describe('an unknown property', () => {
+  // regression: the missing property reached the response builder, which
+  // threw a TypeError (500)
+  it('answers 404', async () => {
+    const id = '64b7f0c2a1b2c3d4e5f6ffff';
+
+    expect((await alice.get(`/properties/${id}`)).status).toBe(404);
+    expect(
+      (await alice.patch(`/properties/${id}`, { _id: id, name: 'x' })).status
+    ).toBe(404);
+  });
+});
+
 describe('properties across organizations', () => {
   let aliceProperty;
 
@@ -63,16 +76,17 @@ describe('properties across organizations', () => {
   it("does not read another organization's property", async () => {
     const res = await bob.get(`/properties/${aliceProperty._id}`);
 
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain(studio.name);
   });
 
   it("does not update another organization's property", async () => {
-    await bob.patch(`/properties/${aliceProperty._id}`, {
+    const update = await bob.patch(`/properties/${aliceProperty._id}`, {
       ...aliceProperty,
       name: 'taken over'
     });
 
+    expect(update.status).toBe(404);
     const res = await alice.get(`/properties/${aliceProperty._id}`);
     expect(res.body.name).toBe(studio.name);
   });

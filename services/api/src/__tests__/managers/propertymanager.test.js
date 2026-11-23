@@ -61,6 +61,12 @@ jest.unstable_mockModule('@bayle/common', () => ({
     info: jest.fn(),
     warn: jest.fn(),
     error: jest.fn()
+  },
+  ServiceError: class ServiceError extends Error {
+    constructor(message, statusCode) {
+      super(message);
+      this.statusCode = statusCode;
+    }
   }
 }));
 
