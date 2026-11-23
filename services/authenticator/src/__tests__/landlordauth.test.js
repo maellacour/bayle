@@ -1,6 +1,6 @@
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 let redisStore;
 let redisSetCalls;
@@ -21,11 +21,11 @@ const redisClient = {
   }
 };
 
-const bcryptCompare = jest.fn();
-const axiosPost = jest.fn(async () => ({ status: 200 }));
+const bcryptCompare = vi.fn();
+const axiosPost = vi.fn(async () => ({ status: 200 }));
 let signCounter;
-const jwtSign = jest.fn(() => `token-${++signCounter}`);
-const jwtVerify = jest.fn(() => ({
+const jwtSign = vi.fn(() => `token-${++signCounter}`);
+const jwtVerify = vi.fn(() => ({
   account: { email: 'landlord@a.com', firstname: 'Jane' }
 }));
 
@@ -34,26 +34,26 @@ const accountQuery = (doc) => ({
   then: (resolve, reject) => Promise.resolve(doc).then(resolve, reject)
 });
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Account: {
-      findOne: jest.fn((query) =>
+      findOne: vi.fn((query) =>
         accountQuery(
           dbAccount && dbAccount.email === query.email ? dbAccount : null
         )
       ),
-      create: jest.fn(async (account) => {
+      create: vi.fn(async (account) => {
         createdAccounts.push(account);
         return account;
       })
     },
-    Realm: { findOne: jest.fn() }
+    Realm: { findOne: vi.fn() }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>
@@ -86,13 +86,13 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('axios', () => ({ default: { post: axiosPost } }));
-jest.unstable_mockModule('bcrypt', () => ({
-  default: { compare: bcryptCompare, hash: jest.fn() }
+vi.doMock('axios', () => ({ default: { post: axiosPost } }));
+vi.doMock('bcrypt', () => ({
+  default: { compare: bcryptCompare, hash: vi.fn() }
 }));
 // token contents are not what is under test here (signature, expiry and
 // algorithm checks run against the real library in common's accesstoken tests)
-jest.unstable_mockModule('jsonwebtoken', () => ({
+vi.doMock('jsonwebtoken', () => ({
   default: { sign: jwtSign, verify: jwtVerify }
 }));
 
@@ -130,7 +130,7 @@ describe('landlord sign in', () => {
       firstname: 'Jane'
     };
     bcryptCompare.mockResolvedValue(true);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('issues an access token and a refresh cookie with an expiring entry', async () => {
@@ -167,7 +167,7 @@ describe('refresh token rotation', () => {
     redisStore = new Map();
     redisSetCalls = [];
     signCounter = 0;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('rotates the refresh token and revokes the previous one', async () => {
@@ -214,12 +214,12 @@ describe('password reset', () => {
     dbAccount = {
       email: 'landlord@a.com',
       password: 'bcrypt-hash',
-      save: jest.fn(async function () {
+      save: vi.fn(async function () {
         savedAccounts.push({ ...this });
         return this;
       })
     };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('stores an expiring reset token and sends the email', async () => {
@@ -279,7 +279,7 @@ describe('sign up', () => {
     redisStore = new Map();
     createdAccounts = [];
     dbAccount = { email: 'landlord@a.com', password: 'bcrypt-hash' };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('answers 201 for an existing account without creating it', async () => {

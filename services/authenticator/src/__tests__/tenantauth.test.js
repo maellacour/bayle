@@ -1,6 +1,6 @@
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 let redisStore;
 let redisSetCalls;
@@ -19,13 +19,13 @@ const redisClient = {
   }
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: { Tenant: { find: async () => dbTenants } },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>
@@ -52,16 +52,16 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('axios', () => ({
-  default: { post: jest.fn(async () => ({ status: 200 })) }
+vi.doMock('axios', () => ({
+  default: { post: vi.fn(async () => ({ status: 200 })) }
 }));
 
 // token contents are not what is under test here (signature, expiry and
 // algorithm checks run against the real library in common's accesstoken tests)
-jest.unstable_mockModule('jsonwebtoken', () => ({
+vi.doMock('jsonwebtoken', () => ({
   default: {
-    sign: jest.fn(() => 'signed-session-token'),
-    verify: jest.fn(() => ({ account: {} }))
+    sign: vi.fn(() => 'signed-session-token'),
+    verify: vi.fn(() => ({ account: {} }))
   }
 }));
 
@@ -98,7 +98,7 @@ describe('tenant OTP sign in', () => {
     redisStore = new Map();
     redisSetCalls = [];
     dbTenants = [{ _id: 'tenant-1' }];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('stores a pending OTP under the email with an expiry', async () => {
@@ -205,7 +205,7 @@ describe('tenant session check and sign out', () => {
     redisStore = new Map();
     redisSetCalls = [];
     dbTenants = [{ _id: 'tenant-1' }];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('returns the email of a live session', async () => {

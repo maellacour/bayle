@@ -1,27 +1,27 @@
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 let dbRealm;
 
-const bcryptCompare = jest.fn();
-const jwtSign = jest.fn(() => 'signed-token');
-const jwtVerify = jest.fn();
+const bcryptCompare = vi.fn();
+const jwtSign = vi.fn(() => 'signed-token');
+const jwtVerify = vi.fn();
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
-    Account: { findOne: jest.fn(), create: jest.fn() },
+    Account: { findOne: vi.fn(), create: vi.fn() },
     Realm: {
-      findOne: jest.fn(async () =>
+      findOne: vi.fn(async () =>
         dbRealm ? { toObject: () => ({ ...dbRealm }) } : null
       )
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Middlewares: {
     asyncWrapper: (handler) => (req, res, next) =>
@@ -43,7 +43,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
           PRODUCTION: true
         })
       },
-      redisClient: { get: jest.fn(), set: jest.fn(), del: jest.fn() }
+      redisClient: { get: vi.fn(), set: vi.fn(), del: vi.fn() }
     })
   },
   ServiceError: class ServiceError extends Error {
@@ -54,13 +54,13 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('axios', () => ({ default: { post: jest.fn() } }));
-jest.unstable_mockModule('bcrypt', () => ({
-  default: { compare: bcryptCompare, hash: jest.fn() }
+vi.doMock('axios', () => ({ default: { post: vi.fn() } }));
+vi.doMock('bcrypt', () => ({
+  default: { compare: bcryptCompare, hash: vi.fn() }
 }));
 // token contents are not what is under test here (signature, expiry and
 // algorithm checks run against the real library in common's accesstoken tests)
-jest.unstable_mockModule('jsonwebtoken', () => ({
+vi.doMock('jsonwebtoken', () => ({
   default: { sign: jwtSign, verify: jwtVerify, TokenExpiredError: class {} }
 }));
 
@@ -105,7 +105,7 @@ describe('application (M2M) sign in', () => {
     };
     jwtVerify.mockReturnValue({ organizationId: 'realm-a', jti: 'client-1' });
     bcryptCompare.mockResolvedValue(true);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('exchanges valid credentials for a short-lived access token', async () => {
