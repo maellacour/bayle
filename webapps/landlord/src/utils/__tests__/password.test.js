@@ -1,6 +1,6 @@
-const fs = require('fs');
-const path = require('path');
-const { PASSWORD_PATTERN, passwordSchema } = require('../password');
+import { PASSWORD_PATTERN, passwordSchema } from '../password';
+import fs from 'fs';
+import path from 'path';
 
 const t = (key) => key;
 
@@ -22,7 +22,7 @@ describe('passwordSchema', () => {
   it('matches the authenticator password policy', () => {
     const serverPolicy = fs.readFileSync(
       path.join(
-        __dirname,
+        import.meta.dirname,
         '../../../../../services/authenticator/src/password.js'
       ),
       'utf8'

@@ -1,13 +1,15 @@
-// restcalls.js imports the axios-backed fetch helpers, irrelevant here
-jest.mock('../fetch', () => ({ apiFetcher: jest.fn() }));
-
-const {
+import {
   createOrganization,
   fetchOrganizations,
   fetchRents,
   fetchTenants,
   shouldRetryQuery
-} = require('../restcalls');
+} from '../restcalls';
+import { vi } from 'vitest';
+
+// restcalls.js imports the axios-backed fetch helpers, irrelevant here
+// (vi.mock is hoisted above the imports)
+vi.mock('../fetch', () => ({ apiFetcher: vi.fn() }));
 
 describe('store-backed calls', () => {
   it('return the data of a successful store request', async () => {
@@ -45,7 +47,7 @@ describe('store-backed calls', () => {
   });
 
   it('still set the rent period before fetching', async () => {
-    const setPeriod = jest.fn();
+    const setPeriod = vi.fn();
     const store = {
       rent: { setPeriod, fetch: async () => ({ status: 200, data: [] }) }
     };

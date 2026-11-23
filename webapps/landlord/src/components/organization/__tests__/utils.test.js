@@ -1,7 +1,9 @@
-// utils.js imports the axios-backed fetch helpers, irrelevant here
-jest.mock('../../../utils/fetch', () => ({ setOrganizationId: jest.fn() }));
+import { toOrganizationPart } from '../utils';
+import { vi } from 'vitest';
 
-const { toOrganizationPart } = require('../utils');
+// utils.js imports the axios-backed fetch helpers, irrelevant here
+// (vi.mock is hoisted above the imports)
+vi.mock('../../../utils/fetch', () => ({ setOrganizationId: vi.fn() }));
 
 const companyForm = {
   name: 'acme',

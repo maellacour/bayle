@@ -1,4 +1,4 @@
-const { dashboardView } = require('../dashboardView');
+import { dashboardView } from '../dashboardView';
 
 const loaded = (data) => ({ isLoading: false, isError: false, data });
 const failed = () => ({ isLoading: false, isError: true, data: undefined });

@@ -1,7 +1,10 @@
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { PDF_WORKER_FILE, copyPdfWorker } = require('../copypdfworker');
+import copyPdfWorkerScript from '../copypdfworker';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
+// a CommonJS script (next.config.js requires it)
+const { PDF_WORKER_FILE, copyPdfWorker } = copyPdfWorkerScript;
 
 const installedWorker = path.join(
   path.dirname(require.resolve('pdfjs-dist/package.json')),
@@ -71,7 +74,10 @@ describe('copyPdfWorker', () => {
 
   it('serves no worker from a CDN anymore', () => {
     const viewer = fs.readFileSync(
-      path.join(__dirname, '../../src/components/PdfViewer/PdfViewer.js'),
+      path.join(
+        import.meta.dirname,
+        '../../src/components/PdfViewer/PdfViewer.js'
+      ),
       'utf8'
     );
     expect(viewer).not.toMatch(/unpkg\.com|cdn\.jsdelivr|cdnjs/);
