@@ -7,8 +7,10 @@ export default async function globalSetup() {
     .withExposedPorts(27017)
     .withWaitStrategy(Wait.forLogMessage(/Waiting for connections/))
     .start();
-  globalThis.__MONGO_CONTAINER__ = mongo;
   // read by the test workers, which start after this
   process.env.IT_MONGO_URL = `mongodb://${mongo.getHost()}:${mongo.getMappedPort(27017)}`;
   process.env.LOGGER_LEVEL = process.env.LOGGER_LEVEL || 'error';
+
+  // teardown
+  return () => mongo.stop();
 }

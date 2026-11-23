@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 const REALM = { _id: REALM_ID };
@@ -14,13 +14,13 @@ let demoMode;
 let emailerResponse; // array => resolves, Error => rejects
 
 const logger = {
-  debug: jest.fn(),
-  info: jest.fn(),
-  warn: jest.fn(),
-  error: jest.fn()
+  debug: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn()
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
       find: (query) => {
@@ -73,13 +73,13 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-const axiosGet = jest.fn(() => {
+const axiosGet = vi.fn(() => {
   if (emailerResponse instanceof Error) {
     return Promise.reject(emailerResponse);
   }
   return Promise.resolve({ data: emailerResponse });
 });
-jest.unstable_mockModule('axios', () => ({ default: { get: axiosGet } }));
+vi.doMock('axios', () => ({ default: { get: axiosGet } }));
 
 const RentManager = await import('../../managers/rentmanager.js');
 const Contract = await import('../../managers/contract.js');
@@ -141,7 +141,7 @@ beforeEach(() => {
   updateOneCalls = [];
   demoMode = true;
   emailerResponse = [];
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('rentmanager.all', () => {
@@ -158,7 +158,7 @@ describe('rentmanager.all', () => {
       buildTenant({ id: 'unpaid' })
     ];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req({ year: '2026', month: '03' }), res);
 
     const { overview, rents } = res.json.mock.calls[0][0];
@@ -206,7 +206,7 @@ describe('rentmanager.all', () => {
       }
     ];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req({ year: '2026', month: '03' }), res);
 
     const [rent] = res.json.mock.calls[0][0].rents;
@@ -249,7 +249,7 @@ describe('rentmanager.all', () => {
       }
     ];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req({ year: '2026', month: '03' }), res);
 
     const [rent] = res.json.mock.calls[0][0].rents;
@@ -260,7 +260,7 @@ describe('rentmanager.all', () => {
   });
 
   it('defaults to the current month when none is requested', async () => {
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req(), res);
 
     expect(res.json.mock.calls[0][0].overview.countAll).toBe(0);
@@ -273,7 +273,7 @@ describe('rentmanager.all', () => {
     });
     dbTenants = [buildTenant({ id: 'unpaid' })];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req({ year: '2026', month: '03' }), res);
 
     expect(logger.error).toHaveBeenCalled();
@@ -295,7 +295,7 @@ describe('rentmanager.all', () => {
       }
     ];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.all(req({ year: '2026', month: '03' }), res);
 
     expect(logger.error).toHaveBeenCalled();
@@ -315,7 +315,7 @@ describe('rentmanager payment settlements', () => {
   it('update builds the term from the body and applies promo, extra charge and description', async () => {
     dbTenants = [buildTenant({ id: 'tenant-1', vatRatio: 0.2 })];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.update(
       makeReq({
         _id: 'tenant-1',
@@ -353,7 +353,7 @@ describe('rentmanager payment settlements', () => {
   it('update clears an absent promo and extra charge', async () => {
     dbTenants = [buildTenant({ id: 'tenant-1' })];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.update(
       makeReq({
         _id: 'tenant-1',
@@ -382,7 +382,7 @@ describe('rentmanager rents of an occupant', () => {
   });
 
   it('rentsOfOccupant responds 404 when the tenant does not exist', async () => {
-    const res = { json: jest.fn(), sendStatus: jest.fn() };
+    const res = { json: vi.fn(), sendStatus: vi.fn() };
     await RentManager.rentsOfOccupant(req({ id: 'ghost' }), res);
 
     expect(res.sendStatus).toHaveBeenCalledWith(404);
@@ -392,7 +392,7 @@ describe('rentmanager rents of an occupant', () => {
   it('rentsOfOccupant returns the occupant and its whole schedule', async () => {
     dbTenants = [buildTenant({ id: 'tenant-1', vatRatio: 0.2 })];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.rentsOfOccupant(req({ id: 'tenant-1' }), res);
 
     const { occupant, rents } = res.json.mock.calls[0][0];
@@ -405,7 +405,7 @@ describe('rentmanager rents of an occupant', () => {
     await expect(
       RentManager.rentOfOccupantByTerm(
         req({ id: 'ghost', term: '2026030100' }),
-        { json: jest.fn() }
+        { json: vi.fn() }
       )
     ).rejects.toMatchObject({ message: 'tenant not found', statusCode: 404 });
   });
@@ -416,7 +416,7 @@ describe('rentmanager rents of an occupant', () => {
     await expect(
       RentManager.rentOfOccupantByTerm(
         req({ id: 'tenant-1', term: '2030010100' }),
-        { json: jest.fn() }
+        { json: vi.fn() }
       )
     ).rejects.toMatchObject({ message: 'rent not found', statusCode: 404 });
   });
@@ -424,29 +424,29 @@ describe('rentmanager rents of an occupant', () => {
   it('flags the term being browsed as active', async () => {
     // the active flag compares the term with the current YYYYMMDDHH, which
     // only matches during the first hour of the term: pin the clock there
-    jest.useFakeTimers({ now: new Date(2026, 2, 1, 0, 30) });
+    vi.useFakeTimers({ now: new Date(2026, 2, 1, 0, 30) });
     try {
       dbTenants = [buildTenant({ id: 'tenant-1' })];
 
-      const res = { json: jest.fn() };
+      const res = { json: vi.fn() };
       await RentManager.rentsOfOccupant(req({ id: 'tenant-1' }), res);
       expect(res.json.mock.calls[0][0].rents[0].active).toBe('active');
 
-      const resByTerm = { json: jest.fn() };
+      const resByTerm = { json: vi.fn() };
       await RentManager.rentOfOccupantByTerm(
         req({ id: 'tenant-1', term: '2026030100' }),
         resByTerm
       );
       expect(resByTerm.json.mock.calls[0][0].active).toBe('active');
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 
   it('rentOfOccupantByTerm returns the rent of the requested term', async () => {
     dbTenants = [buildTenant({ id: 'tenant-1', marchPayment: 400 })];
 
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
     await RentManager.rentOfOccupantByTerm(
       req({ id: 'tenant-1', term: '2026030100' }),
       res

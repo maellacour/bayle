@@ -1,21 +1,21 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Realm: {
-      findOne: jest.fn(() => {
+      findOne: vi.fn(() => {
         // sentinel: the request passed every validation before reaching the db
         throw new Error('reached the database');
       })
     }
   },
-  Crypto: { encrypt: jest.fn(), decrypt: jest.fn() },
+  Crypto: { encrypt: vi.fn(), decrypt: vi.fn() },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {

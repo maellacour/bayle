@@ -200,7 +200,7 @@ Models live in `services/common/src/collections/`, typed in `types/src/common/co
 
 `1_base` → `2_debts` → `3_discounts` → `4_vats` → `5_balance` → `6_payments` → `7_total`
 
-Rents are stored per-term on the tenant (`rents`) and recomputed from the lease + payments. This is the most business-critical and most test-covered code in the repo (`services/api/src/__tests__/computeRent.test..js` — note the double dot in the filename). **Change it only with tests.**
+Rents are stored per-term on the tenant (`rents`) and recomputed from the lease + payments. This is the most business-critical and most test-covered code in the repo (`services/api/src/__tests__/computeRent.test.js`). **Change it only with tests.**
 
 ---
 

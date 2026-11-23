@@ -1,24 +1,24 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let tenantFindCalls;
 let dbTenants;
-const axiosPost = jest.fn();
+const axiosPost = vi.fn();
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
-      find: jest.fn((query) => {
+      find: vi.fn((query) => {
         tenantFindCalls.push(query);
         return { lean: async () => dbTenants };
       })
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -27,7 +27,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('axios', () => ({ default: { post: axiosPost } }));
+vi.doMock('axios', () => ({ default: { post: axiosPost } }));
 
 const { send } = await import('../../managers/emailmanager.js');
 
@@ -42,8 +42,8 @@ const makeReq = (tenantIds) => ({
 });
 
 const makeRes = () => {
-  const res = { json: jest.fn() };
-  res.status = jest.fn(() => res);
+  const res = { json: vi.fn() };
+  res.status = vi.fn(() => res);
   return res;
 };
 
@@ -63,7 +63,7 @@ describe('email sending from the api', () => {
         }
       ]
     });
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // this realm filter is what the emailer trusts: it must never be removed

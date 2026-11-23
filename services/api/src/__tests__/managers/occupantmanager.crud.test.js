@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 const PROPERTY_ID = 'prop-1';
@@ -53,13 +53,13 @@ const Collections = {
   startSession: async () => session
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -74,13 +74,13 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-const axiosDelete = jest.fn().mockResolvedValue({});
-jest.unstable_mockModule('axios', () => ({
-  default: { get: jest.fn(), delete: axiosDelete }
+const axiosDelete = vi.fn().mockResolvedValue({});
+vi.doMock('axios', () => ({
+  default: { get: vi.fn(), delete: axiosDelete }
 }));
 
 // Keep the assertions on what reaches the database, not on the view model.
-jest.unstable_mockModule('../../managers/frontdata.js', () => ({
+vi.doMock('../../managers/frontdata.js', () => ({
   toOccupantData: (occupant) => occupant
 }));
 
@@ -94,7 +94,7 @@ const makeReq = (over = {}) => ({
   ...over
 });
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 
 beforeEach(() => {
   dbProperties = [
@@ -116,12 +116,12 @@ beforeEach(() => {
   deleteManyCalls = [];
   deleteManyError = undefined;
   session = {
-    startTransaction: jest.fn(),
-    commitTransaction: jest.fn(async () => {}),
-    abortTransaction: jest.fn(async () => {}),
-    endSession: jest.fn()
+    startTransaction: vi.fn(),
+    commitTransaction: vi.fn(async () => {}),
+    abortTransaction: vi.fn(async () => {}),
+    endSession: vi.fn()
   };
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('occupantmanager.add', () => {

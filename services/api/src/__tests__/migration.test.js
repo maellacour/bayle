@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbLeases;
 let dbTenants;
@@ -8,15 +8,15 @@ let updateManyCalls;
 let emailUpdateCalls;
 
 const loggerMock = {
-  debug: jest.fn(),
-  info: jest.fn(),
-  warn: jest.fn(),
-  error: jest.fn()
+  debug: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn()
 };
 
 const cryptoMock = {
-  decrypt: jest.fn((value) => `dec(${value})`),
-  encrypt: jest.fn((value) => `v2:enc(${value})`)
+  decrypt: vi.fn((value) => `dec(${value})`),
+  encrypt: vi.fn((value) => `v2:enc(${value})`)
 };
 
 const Collections = {
@@ -55,7 +55,7 @@ const Collections = {
   }
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   Crypto: cryptoMock,
   logger: loggerMock,
@@ -76,7 +76,7 @@ describe('migration - tenant rent term frequency backfill', () => {
     dbRealms = [];
     updateManyCalls = [];
     emailUpdateCalls = [];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // migratedb() swallows its own errors, so an assertion of "nothing was
@@ -137,7 +137,7 @@ describe('migration - email log realmId backfill', () => {
     dbRealms = [];
     updateManyCalls = [];
     emailUpdateCalls = [];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
@@ -202,7 +202,7 @@ describe('migration - third-party secret re-encryption', () => {
     dbRealms = [];
     updateManyCalls = [];
     emailUpdateCalls = [];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {

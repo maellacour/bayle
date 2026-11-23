@@ -1,6 +1,6 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
 import moment from 'moment';
+import { vi } from 'vitest';
 
 // Import the real Mongoose collections directly (bypassing
 // @bayle/common's main entry point, which pulls in
@@ -9,13 +9,13 @@ const Collections = await import(
   '@bayle/common/dist/collections/index.js'
 );
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -30,9 +30,9 @@ jest.unstable_mockModule('@bayle/common', () => ({
   ServiceError: class ServiceError extends Error {}
 }));
 
-jest.unstable_mockModule('axios', () => ({
+vi.doMock('axios', () => ({
   default: {
-    get: jest.fn().mockRejectedValue(new Error('unreachable in test'))
+    get: vi.fn().mockRejectedValue(new Error('unreachable in test'))
   }
 }));
 
@@ -109,8 +109,8 @@ const DAILY = {
 // persisted. The read that follows works off the stale fixture and may throw;
 // the renewal we assert on has already run by then.
 async function renewFor(tenant, term) {
-  jest.spyOn(Collections.Tenant, 'find').mockReturnValue(mockFind([tenant]));
-  const updateOne = jest
+  vi.spyOn(Collections.Tenant, 'find').mockReturnValue(mockFind([tenant]));
+  const updateOne = vi
     .spyOn(Collections.Tenant, 'updateOne')
     .mockResolvedValue({});
 
@@ -121,7 +121,7 @@ async function renewFor(tenant, term) {
         params: { id: tenant._id, term },
         headers: {}
       },
-      { json: jest.fn() }
+      { json: vi.fn() }
     );
   } catch {
     // ignored
@@ -153,7 +153,7 @@ function mockFind(list) {
 
 describe('rentmanager tacit renewal', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('rolls the end date forward and persists it when a renewable contract has lapsed', async () => {
@@ -283,10 +283,10 @@ describe('rentmanager tacit renewal', () => {
 
   it('queries only lapsed, non-terminated contracts instead of the whole realm', async () => {
     const tenant = buildTenant(WEEKLY);
-    const find = jest
+    const find = vi
       .spyOn(Collections.Tenant, 'find')
       .mockReturnValue(mockFind([tenant]));
-    jest.spyOn(Collections.Tenant, 'updateOne').mockResolvedValue({});
+    vi.spyOn(Collections.Tenant, 'updateOne').mockResolvedValue({});
 
     try {
       await RentManager.rentOfOccupantByTerm(
@@ -295,7 +295,7 @@ describe('rentmanager tacit renewal', () => {
           params: { id: tenant._id, term: '2026021600' },
           headers: {}
         },
-        { json: jest.fn() }
+        { json: vi.fn() }
       );
     } catch {
       // ignored

@@ -1,11 +1,11 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let savedRealm;
 
 const cryptoMock = {
-  encrypt: jest.fn((value) => `enc(${value})`),
-  decrypt: jest.fn()
+  encrypt: vi.fn((value) => `enc(${value})`),
+  decrypt: vi.fn()
 };
 
 // `new Collections.Realm(body)` keeps the body's fields on the instance (the
@@ -20,14 +20,14 @@ class FakeRealm {
   }
 }
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: { Realm: FakeRealm },
   Crypto: cryptoMock,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -48,12 +48,12 @@ const validBody = (extra) => ({
   ...extra
 });
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 
 describe('realm creation', () => {
   beforeEach(() => {
     savedRealm = undefined;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('encrypts every third-party secret and masks them in the response', async () => {

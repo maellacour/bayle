@@ -1,6 +1,6 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
 import moment from 'moment';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 
@@ -46,7 +46,7 @@ PropertyModel.deleteMany = async (filter) => {
   return {};
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Property: PropertyModel,
     Tenant: {
@@ -57,10 +57,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, statusCode) {
@@ -73,7 +73,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
 // frontdata runs for real: the computed vacancy status is part of the contract
 const PropertyManager = await import('../../managers/propertymanager.js');
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 
 const currentTenant = (propertyId) => ({
   _id: 'tenant-current',

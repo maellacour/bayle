@@ -1,6 +1,6 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
 import moment from 'moment';
+import { vi } from 'vitest';
 
 // The deposit maths is shared with the accounting views — exercise the real
 // implementation rather than a stand-in.
@@ -13,7 +13,7 @@ let dbPropertyCount = 0;
 let tenantFilter;
 let propertyFilter;
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Tenant: {
       find: (filter) => {
@@ -82,7 +82,7 @@ function tenant({
 
 async function run() {
   const req = { headers: { organizationid: REALM_ID } };
-  const res = { json: jest.fn() };
+  const res = { json: vi.fn() };
   await DashboardManager.all(req, res);
   return res.json.mock.calls[0][0];
 }

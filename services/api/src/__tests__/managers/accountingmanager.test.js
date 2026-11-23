@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const YEAR = 2026;
 
@@ -11,7 +11,7 @@ let aggregatePipeline;
 // The deposit computation is the real one: only the database access is faked.
 const Deposit = await import('@bayle/common/dist/utils/deposit.js');
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Deposit,
   Collections: {
     Tenant: {

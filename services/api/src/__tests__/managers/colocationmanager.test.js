@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 
@@ -70,7 +70,7 @@ class ChargeRegularizationModel {
 // equalShares/sharesAreComplete faithfully mirror the pure implementation in
 // @bayle/common/utils/charges; splitCommonCharges is driven per test.
 const Charges = {
-  equalShares: jest.fn((n) => {
+  equalShares: vi.fn((n) => {
     const per = Math.floor(10000 / n);
     let remainder = 10000 - per * n;
     return Array.from({ length: n }, () => {
@@ -79,14 +79,14 @@ const Charges = {
       return (per + bump) / 100;
     });
   }),
-  sharesAreComplete: jest.fn(
+  sharesAreComplete: vi.fn(
     (percents = []) =>
       Math.abs(percents.reduce((sum, p) => sum + (p || 0), 0) - 100) < 0.01
   ),
-  splitCommonCharges: jest.fn(() => splitResult)
+  splitCommonCharges: vi.fn(() => splitResult)
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Charges,
   Collections: {
     ChargeRegularization: ChargeRegularizationModel,
@@ -105,10 +105,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -120,7 +120,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
 
 const ColocationManager = await import('../../managers/colocationmanager.js');
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 const makeReq = ({ body = {}, params = {}, query = {} } = {}) => ({
   realm: { _id: REALM_ID },
   body,
@@ -146,7 +146,7 @@ describe('colocationmanager', () => {
     colocationDeleteManyCalls = [];
     tenantFindCalls = [];
     propertyFindOneCalls = [];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('add', () => {

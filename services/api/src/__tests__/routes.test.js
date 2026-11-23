@@ -1,27 +1,27 @@
 /* eslint-env node, mocha */
 import express from 'express';
-import { jest } from '@jest/globals';
 import request from 'supertest';
+import { vi } from 'vitest';
 
 // Every request must go through the guard chain, in this exact order, before
 // reaching a manager. The fakes record their application on req.trace so each
 // dispatched handler can report what ran before it.
 const GUARDS = ['needAccessToken', 'checkOrganization', 'notRoles'];
 
-const needAccessToken = jest.fn(() => (req, res, next) => {
+const needAccessToken = vi.fn(() => (req, res, next) => {
   req.trace = ['needAccessToken'];
   next();
 });
-const checkOrganization = jest.fn(() => (req, res, next) => {
+const checkOrganization = vi.fn(() => (req, res, next) => {
   req.trace.push('checkOrganization');
   next();
 });
-const notRoles = jest.fn(() => (req, res, next) => {
+const notRoles = vi.fn(() => (req, res, next) => {
   req.trace.push('notRoles');
   next();
 });
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Middlewares: {
     needAccessToken,
     checkOrganization,
@@ -38,7 +38,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
 
 // A manager method that reports which handler ran and what guarded it.
 const handler = (name) =>
-  jest.fn((req, res) => res.json({ handler: name, trace: req.trace }));
+  vi.fn((req, res) => res.json({ handler: name, trace: req.trace }));
 
 const managers = {
   accountingmanager: {
@@ -115,7 +115,7 @@ const managers = {
 };
 
 Object.entries(managers).forEach(([moduleName, moduleExports]) => {
-  jest.unstable_mockModule(`../managers/${moduleName}.js`, () => moduleExports);
+  vi.doMock(`../managers/${moduleName}.js`, () => moduleExports);
 });
 
 const routes = (await import('../routes.js')).default;

@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 // Capture what the manager tries to persist / query so we can assert the
 // realmId boundary is enforced and only whitelisted fields survive.
@@ -10,7 +10,7 @@ let findOneFilter;
 let deleteFilter;
 let updateResult;
 let findOneResult;
-const saveMock = jest.fn().mockResolvedValue(undefined);
+const saveMock = vi.fn().mockResolvedValue(undefined);
 
 class FakeExpense {
   constructor(doc) {
@@ -41,7 +41,7 @@ class FakeExpense {
   }
 }
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: { Expense: FakeExpense }
 }));
 
@@ -56,7 +56,7 @@ describe('expensemanager', () => {
     deleteFilter = undefined;
     updateResult = undefined;
     findOneResult = undefined;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('add forces realmId from the authenticated realm and ignores a spoofed one', async () => {
@@ -71,7 +71,7 @@ describe('expensemanager', () => {
         description: 'roof repair'
       }
     };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     await ExpenseManager.add(req, res);
 
@@ -96,7 +96,7 @@ describe('expensemanager', () => {
         date: '2026-02-02'
       }
     };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     await ExpenseManager.add(req, res);
 
@@ -112,7 +112,7 @@ describe('expensemanager', () => {
       realm: { _id: 'realm-1' },
       query: { propertyId: 'prop-1' }
     };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     await ExpenseManager.all(req, res);
 
@@ -122,7 +122,7 @@ describe('expensemanager', () => {
 
   it('all scopes to the realm alone when no propertyId is given', async () => {
     const req = { realm: { _id: 'realm-1' }, query: {} };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     await ExpenseManager.all(req, res);
 
@@ -135,7 +135,7 @@ describe('expensemanager', () => {
       realm: { _id: 'realm-1' },
       body: { _id: 'exp-1', realmId: 'attacker', amount: 200, bogus: 'x' }
     };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     await ExpenseManager.update(req, res);
 
@@ -149,7 +149,7 @@ describe('expensemanager', () => {
 
   it('update returns 404 when the expense is not in the realm', async () => {
     updateResult = null;
-    const res = { sendStatus: jest.fn(), json: jest.fn() };
+    const res = { sendStatus: vi.fn(), json: vi.fn() };
 
     await ExpenseManager.update(
       { realm: { _id: 'realm-1' }, body: { _id: 'missing' } },
@@ -162,7 +162,7 @@ describe('expensemanager', () => {
 
   it('one scopes the lookup to the realm', async () => {
     findOneResult = { _id: 'exp-1' };
-    const res = { json: jest.fn(), sendStatus: jest.fn() };
+    const res = { json: vi.fn(), sendStatus: vi.fn() };
 
     await ExpenseManager.one(
       { realm: { _id: 'realm-1' }, params: { id: 'exp-1' } },
@@ -175,7 +175,7 @@ describe('expensemanager', () => {
 
   it('one returns 404 for an expense outside the realm', async () => {
     findOneResult = null;
-    const res = { json: jest.fn(), sendStatus: jest.fn() };
+    const res = { json: vi.fn(), sendStatus: vi.fn() };
 
     await ExpenseManager.one(
       { realm: { _id: 'realm-1' }, params: { id: 'foreign' } },
@@ -186,7 +186,7 @@ describe('expensemanager', () => {
   });
 
   it('remove deletes only the given ids within the realm', async () => {
-    const res = { sendStatus: jest.fn() };
+    const res = { sendStatus: vi.fn() };
 
     await ExpenseManager.remove(
       { realm: { _id: 'realm-1' }, params: { ids: 'exp-1,exp-2' } },

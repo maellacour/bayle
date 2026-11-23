@@ -1,19 +1,19 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let previousRealm;
 let savedRealmResponse;
 
 const cryptoMock = {
-  encrypt: jest.fn((value) => `enc(${value})`),
-  decrypt: jest.fn()
+  encrypt: vi.fn((value) => `enc(${value})`),
+  decrypt: vi.fn()
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
-    Realm: { findOne: jest.fn(async () => previousRealm) },
+    Realm: { findOne: vi.fn(async () => previousRealm) },
     Account: {
-      find: jest.fn(() => ({
+      find: vi.fn(() => ({
         lean: async () => [
           { email: 'landlord@a.com', firstname: 'Jane', lastname: 'Doe' }
         ]
@@ -22,10 +22,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
   },
   Crypto: cryptoMock,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -54,7 +54,7 @@ const makeReq = (bodyExtra) => ({
   }
 });
 
-const makeRes = () => ({ json: jest.fn() });
+const makeRes = () => ({ json: vi.fn() });
 
 describe('realm update third-party secrets', () => {
   beforeEach(() => {
@@ -71,10 +71,10 @@ describe('realm update third-party secrets', () => {
         thirdParties: { smtp: { password: 'enc(previous-secret)' } }
       }),
       thirdParties: { smtp: { password: 'enc(previous-secret)' }, gmail: {} },
-      set: jest.fn(),
-      save: jest.fn(async () => savedRealmResponse)
+      set: vi.fn(),
+      save: vi.fn(async () => savedRealmResponse)
     };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('encrypts an updated smtp password before storing it', async () => {
@@ -163,8 +163,8 @@ describe('realm update third-party secrets', () => {
         mailgun: { apiKey: 'enc(old-mg)' },
         b2: { keyId: 'enc(old-id)', applicationKey: 'enc(old-key)' }
       },
-      set: jest.fn(),
-      save: jest.fn(async () => ({ thirdParties: {}, applications: [] }))
+      set: vi.fn(),
+      save: vi.fn(async () => ({ thirdParties: {}, applications: [] }))
     };
 
     await update(

@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const YEAR = 2026;
 
@@ -8,7 +8,7 @@ let dbTenants = [];
 // The deposit computation is the real one: only the database access is faked.
 const Deposit = await import('@bayle/common/dist/utils/deposit.js');
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Deposit,
   Collections: {
     Tenant: {
@@ -19,10 +19,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
 
 // i18n would otherwise try to read/write locale files from disk.
 const i18nMock = {
-  setLocale: jest.fn(),
-  __: jest.fn((phrase) => phrase)
+  setLocale: vi.fn(),
+  __: vi.fn((phrase) => phrase)
 };
-jest.unstable_mockModule('i18n', () => ({ default: i18nMock }));
+vi.doMock('i18n', () => ({ default: i18nMock }));
 
 const AccountingManager = await import('../../managers/accountingmanager.js');
 
@@ -75,7 +75,7 @@ async function callAll() {
 }
 
 async function callCsv(csvHandler) {
-  const res = { header: jest.fn(), send: jest.fn((data) => data) };
+  const res = { header: vi.fn(), send: vi.fn((data) => data) };
   await csvHandler({ realm, params: { year: String(YEAR) } }, res);
   expect(res.header).toHaveBeenCalledWith('Content-Type', 'text/csv');
   expect(res.send).toHaveBeenCalledTimes(1);
@@ -84,7 +84,7 @@ async function callCsv(csvHandler) {
 
 beforeEach(() => {
   dbTenants = [];
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('accountingmanager incoming tenants', () => {

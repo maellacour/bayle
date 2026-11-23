@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 const TENANT_ID = 'tenant-1';
@@ -55,11 +55,11 @@ ChargeRegularizationModel.deleteMany = async (filter) => {
 };
 
 const Charges = {
-  computeRegularization: jest.fn(() => computed),
-  regularizationAdjustment: jest.fn(() => adjustment)
+  computeRegularization: vi.fn(() => computed),
+  regularizationAdjustment: vi.fn(() => adjustment)
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Charges,
   Collections: {
     ChargeRegularization: ChargeRegularizationModel,
@@ -75,10 +75,10 @@ jest.unstable_mockModule('@bayle/common', () => ({
     }
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   ServiceError: class ServiceError extends Error {
     constructor(message, status) {
@@ -88,13 +88,13 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-const i18nTranslate = jest.fn(({ phrase }) => phrase);
-jest.unstable_mockModule('i18n', () => ({
+const i18nTranslate = vi.fn(({ phrase }) => phrase);
+vi.doMock('i18n', () => ({
   default: { __: i18nTranslate }
 }));
 
-const payTerm = jest.fn(() => ({ rents: recomputedRents }));
-jest.unstable_mockModule('../../managers/contract.js', () => ({ payTerm }));
+const payTerm = vi.fn(() => ({ rents: recomputedRents }));
+vi.doMock('../../managers/contract.js', () => ({ payTerm }));
 
 const ChargeRegularizationManager = await import(
   '../../managers/chargeregularizationmanager.js'
@@ -106,7 +106,7 @@ const PERIOD_END = new Date(2025, 5, 30);
 const DESCRIPTION = 'Charge regularization 01/01/2025 - 30/06/2025';
 const LINES = [{ label: 'Water', amount: 80, recoverable: true }];
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 const makeReq = ({ body = {}, params = {}, query = {} } = {}) => ({
   realm: { _id: REALM_ID, locale: 'fr-FR' },
   body,
@@ -165,7 +165,7 @@ describe('chargeregularizationmanager', () => {
     regularizationDeleteManyCalls = [];
     tenantFindOneCalls = [];
     tenantUpdateOneCalls = [];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('add', () => {

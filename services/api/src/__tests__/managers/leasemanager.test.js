@@ -1,5 +1,5 @@
 /* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 
@@ -16,10 +16,10 @@ let leaseFindOneAndUpdateCalls;
 let templateFindCalls;
 let session;
 
-const leaseDeleteMany = jest.fn();
-const templateDeleteMany = jest.fn();
-const templateUpdateMany = jest.fn();
-const loggerError = jest.fn();
+const leaseDeleteMany = vi.fn();
+const templateDeleteMany = vi.fn();
+const templateUpdateMany = vi.fn();
+const loggerError = vi.fn();
 
 // mongoose-like query: awaitable directly or through .sort().lean()/.lean()
 const makeQuery = (get) => ({
@@ -55,7 +55,7 @@ LeaseModel.findOneAndUpdate = (filter, update, options) => {
 };
 LeaseModel.deleteMany = leaseDeleteMany;
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Lease: LeaseModel,
     Tenant: {
@@ -75,9 +75,9 @@ jest.unstable_mockModule('@bayle/common', () => ({
     startSession: async () => session
   },
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
     error: loggerError
   },
   ServiceError: class ServiceError extends Error {
@@ -90,7 +90,7 @@ jest.unstable_mockModule('@bayle/common', () => ({
 
 const LeaseManager = await import('../../managers/leasemanager.js');
 
-const makeRes = () => ({ json: jest.fn(), sendStatus: jest.fn() });
+const makeRes = () => ({ json: vi.fn(), sendStatus: vi.fn() });
 const makeReq = ({ body = {}, params = {} } = {}) => ({
   realm: { _id: REALM_ID },
   body,
@@ -111,12 +111,12 @@ describe('leasemanager', () => {
     leaseFindOneAndUpdateCalls = [];
     templateFindCalls = [];
     session = {
-      startTransaction: jest.fn(),
-      commitTransaction: jest.fn(async () => {}),
-      abortTransaction: jest.fn(async () => {}),
-      endSession: jest.fn()
+      startTransaction: vi.fn(),
+      commitTransaction: vi.fn(async () => {}),
+      abortTransaction: vi.fn(async () => {}),
+      endSession: vi.fn()
     };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     leaseDeleteMany.mockResolvedValue({});
     templateDeleteMany.mockResolvedValue({});
     templateUpdateMany.mockResolvedValue({});
