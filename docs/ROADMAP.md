@@ -69,7 +69,7 @@ Gates everything after it.
       service crash, a cross-organization read and data loss, all fixed.
       Not covered: the accounting reports and the email route (needs the
       emailer).
-- [ ] Integration tests of the authenticator against a real Redis: sign-in,
+- [x] Integration tests of the authenticator against a real Redis: sign-in,
       refresh tokens, tenant one-time codes, rate limits.
 - [ ] Gateway tests: routing, CORS, health.
 - [ ] Cypress: stub the geocoder; add rent payment, documents/PDF, tenant

@@ -117,6 +117,10 @@ jobs:
       - name: Integration tests (api)
         run: yarn workspace @bayle/api run test:integration
 
+      # the authenticator against a real MongoDB and Redis
+      - name: Integration tests (authenticator)
+        run: yarn workspace @bayle/authenticator run test:integration
+
   build-images:
     permissions:
       contents: read

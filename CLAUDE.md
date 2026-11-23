@@ -277,6 +277,7 @@ yarn bayle restoredb
 yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|landlord> run test
 node scripts/coverage-report.mjs   # per-workspace coverage table (run the tests first)
 yarn workspace @bayle/api run test:integration   # api routes against a real MongoDB (docker required: testcontainers)
+yarn workspace @bayle/authenticator run test:integration   # sign-in, tokens, OTP, rate limit against real MongoDB + Redis
 yarn e2e:ci      # Cypress headless against a running dev/ci stack — WIPES the database (see Gotchas)
 yarn e2e:run     # Cypress with browser
 yarn e2e:open    # Cypress UI
