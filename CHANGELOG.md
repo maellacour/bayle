@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - All services and webapps now run on Node.js 24 (LTS, supported until April 2028): the images were on Node.js 20, which reached end of life on 2026-04-30 and no longer receives security fixes. The CLI binaries are built on Node.js 24 too.
 - `jsonwebtoken` 9.0.3, which moves to `jws` 4 (CVE-2025-65945) and loads on Node.js 26. The access-token middleware now imports it as a whole module: 9.0.3 reorders its exports in a way that hid `verify` from the previous import, which would have rejected every API request.
 - The gateway's `http-proxy-middleware` is updated to 2.0.12 (CVE-2025-32996, CVE-2025-32997).
+- Transitive dependencies with known advisories are pinned to fixed versions: `basic-ftp` 6.2.4 (critical path traversal; pulled in by Puppeteer), `postcss` 8.5.23 and `brace-expansion` 1.1.21 / 2.1.7.
 
 ### Fixed
 
