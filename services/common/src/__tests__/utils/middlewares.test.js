@@ -3,31 +3,31 @@
 // configured). jsonwebtoken and the Realm model are mocked: the first does
 // not load on recent Node versions, the second would register mongoose
 // models.
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 let dbRealms;
 // organization ids are ObjectIds: the middleware refuses anything else
 const REALM_A = '64b7f0c2a1b2c3d4e5f6000a';
 const REALM_B = '64b7f0c2a1b2c3d4e5f6000b';
 const UNKNOWN_REALM = '64b7f0c2a1b2c3d4e5f6ffff';
-const jwtVerify = jest.fn();
+const jwtVerify = vi.fn();
 
-jest.unstable_mockModule('jsonwebtoken', () => ({
+vi.doMock('jsonwebtoken', () => ({
   verify: jwtVerify,
   default: { verify: jwtVerify }
 }));
 
 const toDoc = (realm) => ({ toObject: () => ({ ...realm }) });
 
-jest.unstable_mockModule('../../../dist/collections/realm.js', () => ({
+vi.doMock('../../../dist/collections/realm.js', () => ({
   default: {
-    find: jest.fn(async (query) => {
+    find: vi.fn(async (query) => {
       const email = query.members.$elemMatch.email;
       return dbRealms
         .filter((realm) => realm.members.some((m) => m.email === email))
         .map(toDoc);
     }),
-    findOne: jest.fn(async (query) => {
+    findOne: vi.fn(async (query) => {
       const found = query.applications
         ? dbRealms.find((realm) =>
             (realm.applications || []).some(
@@ -45,7 +45,7 @@ const { default: ServiceError } = await import(
   '../../../dist/utils/serviceerror.js'
 );
 
-const makeRes = () => ({ sendStatus: jest.fn(() => 'sent') });
+const makeRes = () => ({ sendStatus: vi.fn(() => 'sent') });
 
 const makeReq = ({ authorization, organizationid, cookies, user, path }) => ({
   headers: {
@@ -58,11 +58,11 @@ const makeReq = ({ authorization, organizationid, cookies, user, path }) => ({
 });
 
 describe('needAccessToken', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('rejects requests without a token', () => {
     const res = makeRes();
-    Middlewares.needAccessToken('secret')(makeReq({}), res, jest.fn());
+    Middlewares.needAccessToken('secret')(makeReq({}), res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(401);
   });
 
@@ -71,7 +71,7 @@ describe('needAccessToken', () => {
       account: { email: 'landlord@x.com', role: undefined }
     });
     const req = makeReq({ authorization: 'Bearer tok' });
-    const next = jest.fn();
+    const next = vi.fn();
 
     Middlewares.needAccessToken('secret')(req, makeRes(), next);
 
@@ -89,7 +89,7 @@ describe('needAccessToken', () => {
       account: { email: 'tenant@x.com', role: 'tenant' }
     });
     const req = makeReq({ cookies: { sessionToken: 'cookie-tok' } });
-    const next = jest.fn();
+    const next = vi.fn();
 
     Middlewares.needAccessToken('secret')(req, makeRes(), next);
 
@@ -107,7 +107,7 @@ describe('needAccessToken', () => {
     Middlewares.needAccessToken('secret')(
       makeReq({ authorization: 'Bearer bad' }),
       res,
-      jest.fn()
+      vi.fn()
     );
 
     expect(res.sendStatus).toHaveBeenCalledWith(401);
@@ -119,7 +119,7 @@ describe('needAccessToken', () => {
     Middlewares.needAccessToken(undefined)(
       makeReq({ authorization: 'Bearer tok' }),
       res,
-      jest.fn()
+      vi.fn()
     );
 
     expect(res.sendStatus).toHaveBeenCalledWith(401);
@@ -129,7 +129,7 @@ describe('needAccessToken', () => {
   it('sets an application principal for M2M tokens', () => {
     jwtVerify.mockReturnValue({ application: { clientId: 'app-1' } });
     const req = makeReq({ authorization: 'Bearer tok' });
-    const next = jest.fn();
+    const next = vi.fn();
 
     Middlewares.needAccessToken('secret')(req, makeRes(), next);
 
@@ -142,7 +142,7 @@ describe('needAccessToken', () => {
       service: { serviceId: 'svc-1', realmId: REALM_A, role: 'administrator' }
     });
     const req = makeReq({ authorization: 'Bearer tok' });
-    const next = jest.fn();
+    const next = vi.fn();
 
     Middlewares.needAccessToken('secret')(req, makeRes(), next);
 
@@ -162,7 +162,7 @@ describe('needAccessToken', () => {
     Middlewares.needAccessToken('secret')(
       makeReq({ authorization: 'Bearer tok' }),
       res,
-      jest.fn()
+      vi.fn()
     );
 
     expect(res.sendStatus).toHaveBeenCalledWith(401);
@@ -185,7 +185,7 @@ describe('checkOrganization', () => {
         applications: []
       }
     ];
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('resolves the realm and role for a member of the organization', async () => {
@@ -194,7 +194,7 @@ describe('checkOrganization', () => {
       organizationid: REALM_A,
       user: { ...landlord }
     });
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
@@ -212,7 +212,7 @@ describe('checkOrganization', () => {
       user: { ...landlord }
     });
     const res = makeRes();
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, res, next);
 
@@ -229,7 +229,7 @@ describe('checkOrganization', () => {
         user: { ...landlord }
       }),
       res,
-      jest.fn()
+      vi.fn()
     );
     expect(res.sendStatus).toHaveBeenCalledWith(404);
 
@@ -237,7 +237,7 @@ describe('checkOrganization', () => {
     await Middlewares.checkOrganization()(
       makeReq({ authorization: 'Bearer tok', user: { ...landlord } }),
       res2,
-      jest.fn()
+      vi.fn()
     );
     expect(res2.sendStatus).toHaveBeenCalledWith(404);
   });
@@ -247,7 +247,7 @@ describe('checkOrganization', () => {
   it('rejects a malformed organization id without querying it', async () => {
     const Realm = (await import('../../../dist/collections/realm.js')).default;
     const res = makeRes();
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(
       makeReq({
@@ -268,7 +268,7 @@ describe('checkOrganization', () => {
     const Realm = (await import('../../../dist/collections/realm.js')).default;
     const failure = new Error('connection lost');
     Realm.find.mockRejectedValueOnce(failure);
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(
       makeReq({
@@ -292,7 +292,7 @@ describe('checkOrganization', () => {
       organizationid: REALM_B,
       user: { type: 'user', email: 'tenant@x.com', role: 'tenant' }
     });
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
@@ -306,7 +306,7 @@ describe('checkOrganization', () => {
       user: { ...landlord },
       path: '/realms'
     });
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
@@ -322,7 +322,7 @@ describe('checkOrganization', () => {
       organizationid: REALM_A,
       user: { type: 'application', clientId: 'app-1' }
     });
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
@@ -338,7 +338,7 @@ describe('checkOrganization', () => {
       user: { type: 'application', clientId: 'ghost' }
     });
     const res = makeRes();
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, res, next);
 
@@ -356,7 +356,7 @@ describe('checkOrganization', () => {
     });
     const res = makeRes();
 
-    await Middlewares.checkOrganization()(req, res, jest.fn());
+    await Middlewares.checkOrganization()(req, res, vi.fn());
 
     expect(res.sendStatus).toHaveBeenCalledWith(404);
   });
@@ -369,7 +369,7 @@ describe('checkOrganization', () => {
       user: { type: 'application', clientId: 'app-1' }
     });
     const res = makeRes();
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, res, next);
 
@@ -388,7 +388,7 @@ describe('checkOrganization', () => {
         role: 'administrator'
       }
     });
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, makeRes(), next);
 
@@ -410,7 +410,7 @@ describe('checkOrganization', () => {
       }
     });
     const res = makeRes();
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.checkOrganization()(req, res, next);
 
@@ -427,7 +427,7 @@ describe('checkOrganization', () => {
     });
     const res = makeRes();
 
-    await Middlewares.checkOrganization()(req, res, jest.fn());
+    await Middlewares.checkOrganization()(req, res, vi.fn());
 
     expect(res.sendStatus).toHaveBeenCalledWith(500);
   });
@@ -438,21 +438,21 @@ describe('notRoles', () => {
     const block = Middlewares.notRoles(['tenant']);
 
     const res = makeRes();
-    block({ user: { role: 'tenant' } }, res, jest.fn());
+    block({ user: { role: 'tenant' } }, res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(403);
 
-    const next = jest.fn();
+    const next = vi.fn();
     block({ user: { role: 'administrator' } }, makeRes(), next);
     expect(next).toHaveBeenCalled();
 
     // an unresolved role passes through: the organization check is the one
     // rejecting those requests
-    const next2 = jest.fn();
+    const next2 = vi.fn();
     block({ user: {} }, makeRes(), next2);
     expect(next2).toHaveBeenCalled();
 
     const res2 = makeRes();
-    block({}, res2, jest.fn());
+    block({}, res2, vi.fn());
     expect(res2.sendStatus).toHaveBeenCalledWith(401);
   });
 });
@@ -461,12 +461,12 @@ describe('onlyRoles', () => {
   it('passes only the listed roles', () => {
     const only = Middlewares.onlyRoles(['administrator']);
 
-    const next = jest.fn();
+    const next = vi.fn();
     only({ user: { role: 'administrator' } }, makeRes(), next);
     expect(next).toHaveBeenCalled();
 
     const res = makeRes();
-    only({ user: { role: 'tenant' } }, res, jest.fn());
+    only({ user: { role: 'tenant' } }, res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(403);
   });
 
@@ -474,11 +474,11 @@ describe('onlyRoles', () => {
     const only = Middlewares.onlyRoles(['administrator']);
 
     const res = makeRes();
-    only({}, res, jest.fn());
+    only({}, res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(401);
 
     const res2 = makeRes();
-    only({ user: {} }, res2, jest.fn());
+    only({ user: {} }, res2, vi.fn());
     expect(res2.sendStatus).toHaveBeenCalledWith(401);
   });
 });
@@ -487,12 +487,12 @@ describe('onlyTypes', () => {
   it('passes only the listed principal types', () => {
     const only = Middlewares.onlyTypes(['user', 'application']);
 
-    const next = jest.fn();
+    const next = vi.fn();
     only({ user: { type: 'application' } }, makeRes(), next);
     expect(next).toHaveBeenCalled();
 
     const res = makeRes();
-    only({ user: { type: 'service' } }, res, jest.fn());
+    only({ user: { type: 'service' } }, res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(403);
   });
 
@@ -500,19 +500,19 @@ describe('onlyTypes', () => {
     const only = Middlewares.onlyTypes(['user']);
 
     const res = makeRes();
-    only({}, res, jest.fn());
+    only({}, res, vi.fn());
     expect(res.sendStatus).toHaveBeenCalledWith(401);
 
     const res2 = makeRes();
-    only({ user: {} }, res2, jest.fn());
+    only({ user: {} }, res2, vi.fn());
     expect(res2.sendStatus).toHaveBeenCalledWith(401);
   });
 });
 
 describe('asyncWrapper', () => {
   it('runs the wrapped handler', async () => {
-    const handler = jest.fn(async () => undefined);
-    const next = jest.fn();
+    const handler = vi.fn(async () => undefined);
+    const next = vi.fn();
 
     await Middlewares.asyncWrapper(handler)('req', 'res', next);
 
@@ -522,7 +522,7 @@ describe('asyncWrapper', () => {
 
   it('forwards rejections to next', async () => {
     const boom = new Error('boom');
-    const next = jest.fn();
+    const next = vi.fn();
 
     await Middlewares.asyncWrapper(async () => {
       throw boom;
@@ -535,8 +535,8 @@ describe('asyncWrapper', () => {
 describe('errorHandler', () => {
   const makeErrorRes = () => {
     const res = {};
-    res.status = jest.fn(() => res);
-    res.json = jest.fn(() => res);
+    res.status = vi.fn(() => res);
+    res.json = vi.fn(() => res);
     return res;
   };
 
@@ -547,7 +547,7 @@ describe('errorHandler', () => {
       new ServiceError('tenant not found', 404),
       {},
       res,
-      jest.fn()
+      vi.fn()
     );
 
     expect(res.status).toHaveBeenCalledWith(404);
@@ -560,7 +560,7 @@ describe('errorHandler', () => {
 
   it('falls back to 500 for plain errors or missing status codes', () => {
     const res = makeErrorRes();
-    Middlewares.errorHandler(new Error('boom'), {}, res, jest.fn());
+    Middlewares.errorHandler(new Error('boom'), {}, res, vi.fn());
     expect(res.status).toHaveBeenCalledWith(500);
 
     const res2 = makeErrorRes();
@@ -568,7 +568,7 @@ describe('errorHandler', () => {
       new ServiceError('no status', undefined),
       {},
       res2,
-      jest.fn()
+      vi.fn()
     );
     expect(res2.status).toHaveBeenCalledWith(500);
   });
@@ -576,14 +576,14 @@ describe('errorHandler', () => {
   // the stack must never reach the clients in production
   it('includes the stack only outside production', () => {
     const res = makeErrorRes();
-    Middlewares.errorHandler(new Error('boom'), {}, res, jest.fn());
+    Middlewares.errorHandler(new Error('boom'), {}, res, vi.fn());
     expect(res.json.mock.calls[0][0].stack).toEqual(expect.any(String));
 
     const nodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
     try {
       const prodRes = makeErrorRes();
-      Middlewares.errorHandler(new Error('boom'), {}, prodRes, jest.fn());
+      Middlewares.errorHandler(new Error('boom'), {}, prodRes, vi.fn());
       expect(prodRes.json).toHaveBeenCalledWith({
         status: 500,
         message: 'boom'

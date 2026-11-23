@@ -3,16 +3,16 @@
 // configured). The logger is mocked to assert what gets logged; axios is the
 // real module: the registered handlers are invoked directly from the
 // interceptor managers, no request leaves the process.
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const logger = {
-  debug: jest.fn(),
-  error: jest.fn(),
-  info: jest.fn(),
-  warn: jest.fn()
+  debug: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn()
 };
 
-jest.unstable_mockModule('../../../dist/utils/logger.js', () => ({
+vi.doMock('../../../dist/utils/logger.js', () => ({
   default: logger,
   transports: []
 }));
@@ -28,7 +28,7 @@ httpInterceptors();
 const requestHandler = axios.interceptors.request.handlers.at(-1);
 const responseHandler = axios.interceptors.response.handlers.at(-1);
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('request interceptor', () => {
   it('logs the method, url and sorted headers, and passes the config on', () => {

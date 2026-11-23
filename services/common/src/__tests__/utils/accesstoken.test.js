@@ -2,8 +2,8 @@
 // needAccessToken against the real jsonwebtoken (middlewares.test.js mocks
 // it to control the decoded payload): these cases check the signature,
 // expiry and algorithm handling the API relies on.
-import { jest } from '@jest/globals';
 import jwt from 'jsonwebtoken';
+import { vi } from 'vitest';
 
 const { needAccessToken } = await import('../../../dist/utils/middlewares.js');
 
@@ -11,8 +11,8 @@ const SECRET = 'access-token-secret';
 
 const run = (token) => {
   const req = { headers: { authorization: `Bearer ${token}` }, cookies: {} };
-  const res = { sendStatus: jest.fn() };
-  const next = jest.fn();
+  const res = { sendStatus: vi.fn() };
+  const next = vi.fn();
   needAccessToken(SECRET)(req, res, next);
   return { req, res, next };
 };

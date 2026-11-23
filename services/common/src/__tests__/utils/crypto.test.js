@@ -2,9 +2,9 @@
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured); the service singleton is mocked to provide the cipher keys.
 import crypto from 'crypto';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-jest.unstable_mockModule('../../../dist/utils/service.js', () => ({
+vi.doMock('../../../dist/utils/service.js', () => ({
   default: {
     getInstance: () => ({
       envConfig: {
