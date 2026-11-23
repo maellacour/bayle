@@ -143,9 +143,13 @@ describe('tenants', () => {
 
 describe('tenants across organizations', () => {
   let aliceTenant;
+  let aliceProperty;
+  let aliceLease;
 
   beforeAll(async () => {
-    const { tenant } = await setUp(alice);
+    const { tenant, property, lease } = await setUp(alice);
+    aliceProperty = property;
+    aliceLease = lease;
     aliceTenant = (await alice.post('/tenants', tenant)).body;
   });
 
@@ -191,5 +195,67 @@ describe('tenants across organizations', () => {
     expect((await alice.get(`/tenants/${aliceTenant._id}`)).body._id).toBe(
       aliceTenant._id
     );
+  });
+  // regression: the ids were stored unchecked, and tenants are read with
+  // them populated without a realm filter, which returned the other
+  // organization's property (name, price, realm) in the response
+  it("refuses to rent another organization's property", async () => {
+    const res = await bob.post('/tenants', {
+      name: 'Intruder',
+      isCompany: false,
+      properties: [{ propertyId: aliceProperty._id, rent: 1, expenses: [] }]
+    });
+
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body)).not.toContain(aliceProperty.name);
+    expect(
+      (await bob.get('/tenants')).body.map(({ name }) => name)
+    ).not.toContain('Intruder');
+  });
+
+  it("refuses another organization's lease", async () => {
+    const res = await bob.post('/tenants', {
+      name: 'Intruder',
+      isCompany: false,
+      leaseId: aliceLease._id
+    });
+
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body)).not.toContain(aliceLease.name);
+  });
+
+  it("refuses to add another organization's property to a tenant", async () => {
+    const { tenant } = await setUp(bob);
+    const bobTenant = (await bob.post('/tenants', tenant)).body;
+
+    const res = await bob.patch(`/tenants/${bobTenant._id}`, {
+      ...tenant,
+      _id: bobTenant._id,
+      properties: [
+        ...tenant.properties,
+        { propertyId: aliceProperty._id, rent: 1, expenses: [] }
+      ]
+    });
+
+    expect(res.status).toBe(422);
+    const stored = (await bob.get(`/tenants/${bobTenant._id}`)).body;
+    expect(stored.properties).toHaveLength(1);
+  });
+});
+
+describe('tenant references', () => {
+  it('keeps accepting a rented property deleted since', async () => {
+    const { tenant, property } = await setUp(alice);
+    const { _id } = (await alice.post('/tenants', tenant)).body;
+    await alice.delete(`/properties/${property._id}`);
+
+    const res = await alice.patch(`/tenants/${_id}`, {
+      ...tenant,
+      _id,
+      name: 'Tom Renamed'
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe('Tom Renamed');
   });
 });

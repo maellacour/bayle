@@ -21,6 +21,8 @@ const Collections = {
       lean([{ _id: PROPERTY_ID, name: 'Studio', type: 'apartment', price: 50 }])
   },
   Lease: {
+    // the tenant's lease belongs to the organization
+    exists: () => Promise.resolve({ _id: LEASE_ID }),
     findOne: (filter) => {
       leaseFindOneCalls.push(filter);
       return lean(dbLease);

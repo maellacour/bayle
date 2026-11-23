@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- A tenant could be created or edited with the lease or a property of another organization, and the tenant was then returned with that lease or property filled in: a signed-in landlord could read any organization's property (name, address, price) or lease by its id, and those details could reach the tenant's emails and documents. A tenant now only accepts the organization's own lease and properties.
 - Any signed-in landlord could crash the api, emailer, pdfgenerator, tenantapi or authenticator service with a single request carrying a malformed organization id: the failed lookup was never handled, and Node exits on an unhandled error. A malformed id is now answered with "not found", and a failed organization lookup with an error response, without stopping the service.
 - Generating a rent document (invoice, rent call, payment history...) now requires the tenant to belong to the caller's organization: the route accepted any tenant id, letting an authenticated user read another organization's rent documents, including the landlord's bank details and signature. From the tenant portal, a tenant can only generate documents about their own record.
 - Every pdfgenerator route other than document generation now rejects tenant sessions, which could previously list, modify or delete the documents and templates of an arbitrary organization by naming it in a header.
