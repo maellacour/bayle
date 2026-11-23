@@ -45,9 +45,9 @@ check.
       offline installs).
 - [x] Landlord data fetchers throw on errors, so react-query stops treating
       failed fetches as successes.
-- [ ] `aws-sdk` v2 (end of support 2025-09-08) to `@aws-sdk/client-s3` v3,
-      with Backblaze-compatible checksum settings. Needs a smoke test against
-      a real B2 bucket.
+- [x] `aws-sdk` v2 (end of support 2025-09-08) to `@aws-sdk/client-s3` v3,
+      with Backblaze-compatible checksum settings. **Still to do:** a smoke
+      test against a real B2 bucket (upload, download, delete).
 - [ ] `nodemailer-mailgun-transport` (unmaintained since 2022) to the official
       `mailgun.js`. Needs a smoke test against a real Mailgun account.
 

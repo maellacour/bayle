@@ -32,9 +32,9 @@
   "author": "Mael Lacour",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1164.0",
     "@bayle/common": "*",
     "async-mutex": "0.5.0",
-    "aws-sdk": "2.1677.0",
     "ejs": "3.1.10",
     "file-type": "22.3.0",
     "file-url": "3.0.0",

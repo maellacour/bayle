@@ -395,9 +395,11 @@ export default function () {
 
       if (s3.isEnabled(req.realm.thirdParties.b2)) {
         try {
-          return s3
-            .downloadFile(req.realm.thirdParties.b2, signatureKey)
-            .pipe(res);
+          const stream = await s3.downloadFile(
+            req.realm.thirdParties.b2,
+            signatureKey
+          );
+          return stream.pipe(res);
         } catch (error) {
           logger.error(
             `cannot download signature ${signatureKey} from s3`,
@@ -503,9 +505,11 @@ export default function () {
         // otherwise download from s3
         if (s3.isEnabled(req.realm.thirdParties.b2)) {
           try {
-            return s3
-              .downloadFile(req.realm.thirdParties.b2, documentFound.url)
-              .pipe(res);
+            const stream = await s3.downloadFile(
+              req.realm.thirdParties.b2,
+              documentFound.url
+            );
+            return stream.pipe(res);
           } catch (error) {
             logger.error(
               `cannot download file ${documentFound.url} from s3`,

@@ -296,6 +296,21 @@ describe('document download', () => {
     );
   });
 
+  // the s3 download is awaited: a missing object reaches the route's
+  // try/catch and answers 404 (it used to error on the stream instead)
+  it('reports not found when the s3 download fails', async () => {
+    documentByQuery = () => ({
+      type: 'file',
+      url: 'myorg-realm-a/only-on-s3.pdf'
+    });
+    s3IsEnabled.mockReturnValue(true);
+    s3DownloadFile.mockRejectedValue(new Error('NoSuchKey'));
+
+    const res = await request(s3App).get('/doc-1');
+
+    expect(res.status).toBe(404);
+  });
+
   it('reports not found when the file is nowhere', async () => {
     documentByQuery = () => ({ type: 'file', url: 'myorg-realm-a/gone.pdf' });
 
@@ -627,6 +642,17 @@ describe('signature files', () => {
 
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('application/octet-stream');
+  });
+
+  it('reports not found when the s3 signature download fails', async () => {
+    s3IsEnabled.mockReturnValue(true);
+    s3DownloadFile.mockRejectedValue(new Error('NoSuchKey'));
+
+    const res = await request(s3App).get(
+      `/signature/${encodeURIComponent('myorg-realm-a/remote-sig.png')}`
+    );
+
+    expect(res.status).toBe(404);
   });
 
   it('falls back to s3 when the signature is not on disk', async () => {
