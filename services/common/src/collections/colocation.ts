@@ -20,13 +20,12 @@ const ColocationSchema = new mongoose.Schema<CollectionTypes.Colocation>({
   updatedDate: Date
 });
 
-ColocationSchema.pre('save', function (next) {
+ColocationSchema.pre('save', function () {
   const now = new Date();
   if (!this.createdDate) {
     this.createdDate = now;
   }
   this.updatedDate = now;
-  next();
 });
 
 export default mongoose.model<CollectionTypes.Colocation>(

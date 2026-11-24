@@ -1,6 +1,6 @@
 import * as bcrypt from 'bcrypt';
-import mongoose, { CallbackError } from 'mongoose';
 import { CollectionTypes } from '@bayle/types';
+import mongoose from 'mongoose';
 import RealmModel from './realm.js';
 
 const AccountSchema = new mongoose.Schema<CollectionTypes.Account>({
@@ -29,7 +29,7 @@ const AccountSchema = new mongoose.Schema<CollectionTypes.Account>({
 
 // lowercase email
 // hash user password before saving into database
-AccountSchema.pre('save', function (next) {
+AccountSchema.pre('save', function () {
   if (!this.createdDate) {
     this.createdDate = new Date();
   }
@@ -37,7 +37,6 @@ AccountSchema.pre('save', function (next) {
   if (this.isModified('password')) {
     this.password = bcrypt.hashSync(this.password, 10);
   }
-  next();
 });
 
 AccountSchema.post('save', function (account) {
@@ -53,13 +52,9 @@ AccountSchema.post('save', function (account) {
         'members.$.registered': true,
         'members.$.name': name
       }
-    },
-    (error: CallbackError) => {
-      if (error) {
-        console.error(error);
-      }
     }
-  );
+    // the save does not wait for it, as before
+  ).catch((error) => console.error(error));
 });
 
 export default mongoose.model<CollectionTypes.Account>(

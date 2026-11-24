@@ -39,9 +39,9 @@ export async function all(req, res) {
   const tenantCount = activeTenants.length;
 
   // count properties
-  const propertyCount = await Collections.Property.find({
+  const propertyCount = await Collections.Property.countDocuments({
     realmId: req.headers.organizationid
-  }).count();
+  });
 
   // count the properties rented by an active tenant
   const rentedPropertyCount = activeTenants.reduce(

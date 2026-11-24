@@ -64,7 +64,7 @@ async function _fetchTenants(realmId, tenantId) {
     realmId
   };
   if (tenantId) {
-    $match._id = Collections.ObjectId(tenantId);
+    $match._id = new Collections.ObjectId(tenantId);
   }
 
   const tenants = await Collections.Tenant.aggregate([

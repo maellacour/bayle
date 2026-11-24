@@ -34,13 +34,12 @@ const ChargeRegularizationSchema =
     updatedDate: Date
   });
 
-ChargeRegularizationSchema.pre('save', function (next) {
+ChargeRegularizationSchema.pre('save', function () {
   const now = new Date();
   if (!this.createdDate) {
     this.createdDate = now;
   }
   this.updatedDate = now;
-  next();
 });
 
 export default mongoose.model<CollectionTypes.ChargeRegularization>(

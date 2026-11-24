@@ -19,7 +19,12 @@ let session;
 const lean = (data) => ({ lean: () => Promise.resolve(data) });
 
 const Collections = {
-  ObjectId: (id) => id,
+  // a class, as in Mongoose: calling it without new throws
+  ObjectId: class {
+    constructor(id) {
+      this.id = id;
+    }
+  },
   Property: { find: () => lean(dbProperties) },
   Lease: { findOne: () => lean(null) },
   Tenant: {

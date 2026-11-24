@@ -14,7 +14,12 @@ let leaseFindOneCalls;
 const lean = (data) => ({ lean: () => Promise.resolve(data) });
 
 const Collections = {
-  ObjectId: (id) => id,
+  // a class, as in Mongoose: calling it without new throws
+  ObjectId: class {
+    constructor(id) {
+      this.id = id;
+    }
+  },
   Property: {
     find: () =>
       lean([{ _id: PROPERTY_ID, name: 'Studio', type: 'apartment', price: 50 }])

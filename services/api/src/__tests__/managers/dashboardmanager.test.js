@@ -23,9 +23,9 @@ vi.doMock('@bayle/common', () => ({
       }
     },
     Property: {
-      find: (filter) => {
+      countDocuments: (filter) => {
         propertyFilter = filter;
-        return { count: () => Promise.resolve(dbPropertyCount) };
+        return Promise.resolve(dbPropertyCount);
       }
     }
   },
