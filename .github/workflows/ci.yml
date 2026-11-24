@@ -114,6 +114,10 @@ jobs:
       - name: Build shared libraries
         run: yarn workspace @bayle/api run build
 
+      # the models' hooks against a real MongoDB in a container (testcontainers)
+      - name: Integration tests (common)
+        run: yarn workspace @bayle/common run test:integration
+
       # the api against a real MongoDB in a container (testcontainers)
       - name: Integration tests (api)
         run: yarn workspace @bayle/api run test:integration

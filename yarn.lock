@@ -987,6 +987,7 @@ __metadata:
     npm-run-all: "npm:4.1.5"
     redis: "npm:4.6.10"
     rimraf: "npm:6.0.1"
+    testcontainers: "npm:12.2.1"
     typescript: "npm:6.0.3"
     vite: "npm:8.1.7"
     vitest: "npm:5.1.0"

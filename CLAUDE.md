@@ -98,7 +98,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Storage | Backblaze B2 via `aws-sdk` (S3 API) | Uploaded documents |
 | Charts | `recharts` (landlord) | |
 | Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
-| Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. e2e coverage is thin |
+| Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 4 specs) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. `services/common/src/__integration__` pins the models' middleware (what a Mongoose upgrade rewrites). e2e coverage is thin |
 | Tooling | ESLint 10 flat config, Prettier 3, Husky + lint-staged | Each workspace's `eslint.config.mjs` builds on the root `eslint.base.mjs` (`javascript()` / `typescript()`; import rules via `eslint-plugin-import-x`). The Next.js apps keep ESLint 8 and `.eslintrc` until Next 16: don't add an `eslint.config.*` at the root, ESLint 8 would switch them to flat config |
 
 ---
@@ -276,6 +276,7 @@ yarn bayle restoredb
 # Tests — Vitest per workspace
 yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|gateway|landlord> run test
 node scripts/coverage-report.mjs   # per-workspace coverage table (run the tests first)
+yarn workspace @bayle/common run test:integration   # the models' hooks (hashing, timestamps) against a real MongoDB, after a build
 yarn workspace @bayle/api run test:integration   # api routes against a real MongoDB (docker required: testcontainers)
 yarn workspace @bayle/authenticator run test:integration   # sign-in, tokens, OTP, rate limit against real MongoDB + Redis
 yarn e2e:ci      # Cypress headless against a running dev/ci stack — WIPES the database (see Gotchas)

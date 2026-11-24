@@ -7,6 +7,7 @@ export default {
     // clears them before each test by default)
     clearMocks: false,
     include: ['src/**/*.test.js'],
+    exclude: ['src/__integration__/**', 'node_modules/**'],
     coverage: {
       enabled: true,
       provider: 'v8',
