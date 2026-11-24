@@ -204,7 +204,9 @@ describe('propertymanager', () => {
         realmId: REALM_ID,
         _id: 'prop-1'
       });
-      expect(propertyFindOneAndUpdateCalls[0].options).toEqual({ new: true });
+      expect(propertyFindOneAndUpdateCalls[0].options).toEqual({
+        returnDocument: 'after'
+      });
       // regression: the raw body was the update document, so its realmId
       // moved the property to another organization
       expect(propertyFindOneAndUpdateCalls[0].update.realmId).toEqual(REALM_ID);

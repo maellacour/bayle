@@ -558,7 +558,7 @@ describe('document update', () => {
     expect(capturedUpdate.query).toEqual({ _id: 'doc-1', realmId: 'realm-a' });
     // the update cannot move the document to another realm
     expect(capturedUpdate.update.$set.realmId).toEqual('realm-a');
-    expect(capturedUpdate.options).toEqual({ new: true });
+    expect(capturedUpdate.options).toEqual({ returnDocument: 'after' });
   });
 
   it('reports not found for an unknown document', async () => {

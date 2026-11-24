@@ -655,7 +655,7 @@ export default function () {
             realmId: organizationId
           }
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!updatedDocument) {

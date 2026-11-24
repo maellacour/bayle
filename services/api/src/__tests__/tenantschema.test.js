@@ -1,10 +1,7 @@
-
 // Import the real Mongoose collections directly (bypassing
 // @bayle/common's main entry point, which pulls in
 // express-winston/winston and breaks under jest's ESM runner).
-const Collections = await import(
-  '@bayle/common/dist/collections/index.js'
-);
+const Collections = await import('@bayle/common/dist/collections/index.js');
 
 describe('Tenant schema - rent term frequency', () => {
   // The rent code has always read `tenant.frequency`, but the field was absent
@@ -21,27 +18,29 @@ describe('Tenant schema - rent term frequency', () => {
     expect(tenant.toObject().frequency).toBe('days');
   });
 
-  it('accepts every term length a lease can define', () => {
-    ['days', 'weeks', 'months', 'years'].forEach((frequency) => {
+  it('accepts every term length a lease can define', async () => {
+    for (const frequency of ['days', 'weeks', 'months', 'years']) {
       const tenant = new Collections.Tenant({
         realmId: '507f1f77bcf86cd799439012',
         name: 'Tenant',
         frequency
       });
 
-      expect(tenant.validateSync()).toBeUndefined();
+      await expect(tenant.validate()).resolves.toBeUndefined();
       expect(tenant.toObject().frequency).toBe(frequency);
-    });
+    }
   });
 
-  it('rejects a frequency no lease can produce', () => {
+  it('rejects a frequency no lease can produce', async () => {
     const tenant = new Collections.Tenant({
       realmId: '507f1f77bcf86cd799439012',
       name: 'Tenant',
       frequency: 'fortnights'
     });
 
-    expect(tenant.validateSync()?.errors?.frequency).toBeDefined();
+    await expect(tenant.validate()).rejects.toMatchObject({
+      errors: { frequency: expect.anything() }
+    });
   });
 
   it('leaves the field unset on a tenant that never carried one', () => {
@@ -66,30 +65,32 @@ describe('Tenant schema - charges mode', () => {
     expect(tenant.toObject().chargesMode).toBe('provisions');
   });
 
-  it('accepts forfait', () => {
+  it('accepts forfait', async () => {
     const tenant = new Collections.Tenant({
       realmId: '507f1f77bcf86cd799439012',
       name: 'Tenant',
       chargesMode: 'forfait'
     });
 
-    expect(tenant.validateSync()).toBeUndefined();
+    await expect(tenant.validate()).resolves.toBeUndefined();
     expect(tenant.toObject().chargesMode).toBe('forfait');
   });
 
-  it('rejects an unknown charges mode', () => {
+  it('rejects an unknown charges mode', async () => {
     const tenant = new Collections.Tenant({
       realmId: '507f1f77bcf86cd799439012',
       name: 'Tenant',
       chargesMode: 'monthly'
     });
 
-    expect(tenant.validateSync()?.errors?.chargesMode).toBeDefined();
+    await expect(tenant.validate()).rejects.toMatchObject({
+      errors: { chargesMode: expect.anything() }
+    });
   });
 });
 
 describe('ChargeRegularization schema', () => {
-  it('defaults shared to false and keeps lines', () => {
+  it('defaults shared to false and keeps lines', async () => {
     const reg = new Collections.ChargeRegularization({
       realmId: '507f1f77bcf86cd799439012',
       tenantId: '507f1f77bcf86cd799439013',
@@ -101,16 +102,18 @@ describe('ChargeRegularization schema', () => {
     const obj = reg.toObject();
     expect(obj.shared).toBe(false);
     expect(obj.lines[0].recoverable).toBe(true);
-    expect(reg.validateSync()).toBeUndefined();
+    await expect(reg.validate()).resolves.toBeUndefined();
   });
 
-  it('rejects an unknown applied type', () => {
+  it('rejects an unknown applied type', async () => {
     const reg = new Collections.ChargeRegularization({
       realmId: '507f1f77bcf86cd799439012',
       tenantId: '507f1f77bcf86cd799439013',
       appliedType: 'refund'
     });
 
-    expect(reg.validateSync()?.errors?.appliedType).toBeDefined();
+    await expect(reg.validate()).rejects.toMatchObject({
+      errors: { appliedType: expect.anything() }
+    });
   });
 });

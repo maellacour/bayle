@@ -230,7 +230,7 @@ describe('chargeregularizationmanager', () => {
       expect(update.note).toEqual('revised');
       expect(update.realmId).toBeUndefined();
       expect(update.updatedDate).toBeInstanceOf(Date);
-      expect(options).toEqual({ new: true });
+      expect(options).toEqual({ returnDocument: 'after' });
       const [regularization] = res.json.mock.calls[0];
       expect(regularization.computed).toEqual(computed);
     });

@@ -154,7 +154,7 @@ describe('Document findOneAndUpdate', () => {
     const updated = await Collections.Document.findOneAndUpdate(
       { _id: doc._id, realmId: 'realm-1' },
       { $set: { name: 'Renamed lease' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     expect(updated.name).toBe('Renamed lease');

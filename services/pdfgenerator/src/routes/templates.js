@@ -154,7 +154,7 @@ export default function () {
           ...template,
           realmId: organizationId
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!updatedTemplate) {

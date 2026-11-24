@@ -50,7 +50,7 @@ export async function update(req, res) {
     },
     // a realmId in the body would move the property to another organization
     { ...property, realmId: realm._id },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!dbProperty) {
     throw new ServiceError('property not found', 404);

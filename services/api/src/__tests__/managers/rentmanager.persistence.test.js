@@ -131,7 +131,7 @@ describe('rentmanager payment persistence', () => {
       Collections.Tenant.findOneAndUpdate(
         { _id: fixture._id, realmId: fixture.realmId },
         fixture,
-        { new: true }
+        { returnDocument: 'after' }
       ).lean()
     ).rejects.toBeInstanceOf(mongoose.Error.CastError);
   });

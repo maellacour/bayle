@@ -284,7 +284,7 @@ describe('colocationmanager', () => {
         { tenantId: 't2', sharePercent: 40 }
       ]);
       expect(update.updatedDate).toBeInstanceOf(Date);
-      expect(options).toEqual({ new: true });
+      expect(options).toEqual({ returnDocument: 'after' });
 
       const [colocation] = res.json.mock.calls[0];
       expect(colocation.sharesComplete).toEqual(true);

@@ -84,7 +84,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 |---|---|---|
 | Monorepo | Yarn 4 workspaces (`yarn@4.18.1`, `node-modules` linker, per-project cache) | Workspaces: `cli`, `e2e`, `services/*`, `webapps/*`, `types`. The global `yarn` 1.x delegates to `.yarn/releases` through `yarnPath`; `workspaces foreach` needs `--all` |
 | Runtime | Node.js 24 (`engines: v24`) | Images: `node:24-bookworm-slim` / `node:24-alpine3.22` (api, pdfgenerator) to build, distroless `nodejs24-debian12` to run |
-| Backend | Express 4 + Mongoose 6 | ESM everywhere (`"type": "module"`) |
+| Backend | Express 4 + Mongoose 9 | ESM everywhere (`"type": "module"`). Pre middleware takes no `next()` (return or throw); `findOneAndUpdate` takes `returnDocument: 'after'` (`new: true` is deprecated) |
 | Database | MongoDB 7 | Data volume in `./data/mongodb` |
 | Cache / sessions | Redis 7.4 | Refresh tokens, OTP, app credentials |
 | Types | TypeScript 6.0 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS. The tsconfigs set `rootDir: ./src` (TS 6 defaults it to the tsconfig folder, which would move the output to `dist/src`) |

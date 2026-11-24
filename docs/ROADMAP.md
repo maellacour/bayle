@@ -86,8 +86,10 @@ Gates everything after it.
 
 ## 3. Deadline work (before end of January 2027)
 
-- [ ] Mongoose 6 to 9 (step by step through 7 and 8). Known breaks:
+- [x] Mongoose 6 to 9 (step by step through 7 and 8). Known breaks:
       `ObjectId()` without `new`, `.count()`, pre-hook `next()`, `{ new: true }`.
+      Rewritten first in a form Mongoose 6 accepts, behind new integration
+      tests of the models' middleware; then one commit per major.
 - [ ] Next.js 16 for both apps, pages router kept: `next-translate` 3,
       replace the archived `@react-pdf-viewer` (removes the webpack alias
       that blocks Turbopack), `middleware` to `proxy` in the tenant app,

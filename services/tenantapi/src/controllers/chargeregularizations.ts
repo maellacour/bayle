@@ -34,7 +34,8 @@ export async function getSharedChargeRegularizations(
 
   const regularizations = await Collections.ChargeRegularization.find({
     tenantId: tenant._id,
-    realmId: tenant.realmId,
+    // not populated here: the realm id
+    realmId: tenant.realmId as string,
     shared: true
   })
     .sort({ periodEnd: -1 })

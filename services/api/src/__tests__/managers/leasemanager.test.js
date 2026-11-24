@@ -206,7 +206,7 @@ describe('leasemanager', () => {
       const { update, options } = leaseFindOneAndUpdateCalls[0];
       expect(update.numberOfTerms).toEqual(9);
       expect(update.active).toEqual(true);
-      expect(options).toEqual({ new: true });
+      expect(options).toEqual({ returnDocument: 'after' });
       const [lease] = res.json.mock.calls[0];
       expect(lease.usedByTenants).toEqual(false);
     });
