@@ -31,6 +31,7 @@ COPY webapps/tenant/src webapps/tenant/src
 RUN yarn workspace @bayle/types run build && \
     yarn workspace @bayle/tenant run build
 # following lines needed to be able to run webapps/commonui/scripts at container runtime
+RUN touch /usr/app/webapps/tenant/public/__ENV.js
 RUN chown -R 1000 /usr/app/webapps/tenant/.next && \
     chown -R 1000 /usr/app/webapps/tenant/public
 
@@ -41,6 +42,7 @@ COPY --from=build /usr/app/webapps/tenant/public ./public
 COPY --from=build /usr/app/webapps/tenant/.next/standalone/node_modules ./node_modules
 COPY --from=build /usr/app/webapps/tenant/.next/standalone/webapps/tenant ./
 COPY --from=build /usr/app/webapps/tenant/.next/static ./.next/static
+COPY --from=build /usr/app/webapps/commonui/scripts/generateruntimeenvfile.js ./
 COPY --from=build /usr/app/webapps/commonui/scripts/replacebasepath.js ./
 COPY --from=build /usr/app/webapps/commonui/scripts/runner.js ./
 

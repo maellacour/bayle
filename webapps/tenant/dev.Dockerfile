@@ -17,4 +17,5 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG BASE_PATH
 WORKDIR /usr/app
 COPY --from=deps /usr/app ./
-CMD yarn workspace @bayle/tenant run dev -p $PORT
+CMD node webapps/commonui/scripts/generateruntimeenvfile.js -- --path ./webapps/tenant && \
+    yarn workspace @bayle/tenant run dev -p $PORT

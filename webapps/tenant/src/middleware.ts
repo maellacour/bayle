@@ -39,7 +39,8 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip all paths which do not need to be localized
-    '/((?!api|health|_next/static|_next/image|favicon.svg|welcome.svg).*)',
+    // __ENV.js: the runtime environment, written at start-up
+    '/((?!api|health|_next/static|_next/image|favicon.svg|welcome.svg|__ENV.js).*)',
     '/'
   ]
 };
