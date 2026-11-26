@@ -15,7 +15,7 @@ const GATEWAY_URL =
   getServerEnv('GATEWAY_URL') ||
   'http://localhost';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let nextResponse = injectLocale(request);
   if (nextResponse) {
     return nextResponse;

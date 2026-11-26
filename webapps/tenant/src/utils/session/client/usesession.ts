@@ -12,8 +12,14 @@ export default function useSession(): {
 } {
   const apiFetcher = useApiFetcher();
   const hasBeenFetched = useRef(false);
-  const [status, setStatus] = useState<SessionStatus>('loading');
-  const [session, setSession] = useState<Session | null>(null);
+  // the server reads the same value: both render the demo session
+  const demoMode = getEnv('DEMO_MODE') === 'true';
+  const [status, setStatus] = useState<SessionStatus>(
+    demoMode ? mockedSession.status : 'loading'
+  );
+  const [session, setSession] = useState<Session | null>(
+    demoMode ? mockedSession : null
+  );
 
   useEffect(() => {
     async function fetch() {
@@ -33,13 +39,10 @@ export default function useSession(): {
       }
     }
 
-    if (getEnv('DEMO_MODE') === 'true') {
-      setSession(mockedSession);
-      setStatus(mockedSession.status);
-    } else if (!hasBeenFetched.current) {
+    if (!demoMode && !hasBeenFetched.current) {
       fetch();
     }
-  }, [apiFetcher]);
+  }, [apiFetcher, demoMode]);
 
   return { status, session };
 }

@@ -1,13 +1,11 @@
-// Shared ESLint configuration (flat config) of the workspaces outside the
-// Next.js apps: each workspace's eslint.config.mjs builds on javascript() or
-// typescript(). The Next.js apps keep their own .eslintrc until Next 16.
-//
-// This file is deliberately not named eslint.config.*: ESLint 8, which the
-// Next.js apps still run, switches to flat config when it finds one in a
-// parent directory.
+// Shared ESLint configuration (flat config): each workspace's
+// eslint.config.mjs builds on javascript(), typescript() or, for the Next.js
+// apps, nextjs().
 import { importX } from 'eslint-plugin-import-x';
 import globals from 'globals';
 import js from '@eslint/js';
+import nextTypescript from 'eslint-config-next/typescript';
+import nextVitals from 'eslint-config-next/core-web-vitals';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
@@ -80,6 +78,28 @@ export function javascript({ env = [] } = {}) {
       files: testFiles,
       languageOptions: { globals: testGlobals }
     }
+  ];
+}
+
+// The Next.js apps: Next's rules (React, hooks, accessibility, Core Web
+// Vitals, and its TypeScript rules for a TypeScript app), as their
+// .eslintrc extended next/core-web-vitals and next/typescript.
+export function nextjs({ typescript = false } = {}) {
+  return [
+    {
+      ignores: [
+        '.next/',
+        'out/',
+        'coverage/',
+        'next-env.d.ts',
+        // written at start-up (webapps/commonui/scripts)
+        'public/__ENV.js'
+      ]
+    },
+    ...nextVitals,
+    ...(typescript ? nextTypescript : []),
+    prettier,
+    { rules: style }
   ];
 }
 

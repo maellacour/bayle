@@ -18,7 +18,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /usr/app ./
 COPY types types
 COPY webapps/commonui/scripts webapps/commonui/scripts
-COPY webapps/tenant/.eslintrc.json webapps/tenant
 COPY webapps/tenant/components.json webapps/tenant
 COPY webapps/tenant/next.config.js webapps/tenant
 COPY webapps/tenant/package.json webapps/tenant
