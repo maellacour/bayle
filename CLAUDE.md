@@ -88,7 +88,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Database | MongoDB 7 | Data volume in `./data/mongodb` |
 | Cache / sessions | Redis 7.4 | Refresh tokens, OTP, app credentials |
 | Types | TypeScript 6.0 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS. The tsconfigs set `rootDir: ./src` (TS 6 defaults it to the tsconfig folder, which would move the output to `dist/src`) |
-| Landlord UI | Next.js 15 **pages router**, React 18 | Tailwind 3 + shadcn/radix (`src/components/ui`); MUI is gone |
+| Landlord UI | Next.js 16 **pages router** (Turbopack), React 18 | Tailwind 3 + shadcn/radix (`src/components/ui`); MUI is gone. No `webpack` key in `next.config.js` (Next 16 refuses it under Turbopack): aliases go in `turbopack.resolveAlias`, and next-translate's plugin runs in its `turbopack` mode. Next 16 deprecates React 18 (dropped in Next 17) |
 | Tenant UI | Next.js 16 **app router** (Turbopack), React 19, TS | Tailwind 3 + shadcn/radix, `react-hook-form` + zod. `src/proxy.ts` (Next 16's name for middleware) redirects to a locale and checks the session. Browser-side config comes from `public/__ENV.js`, written at container start (`webapps/commonui/scripts/generateruntimeenvfile.js`), as in the landlord app |
 | Landlord state | `mobx` 6 + `@tanstack/react-query` 5 | Hybrid: react-query drives fetching/caching, but its query functions call MobX store methods (`src/utils/restcalls.js`), so the data lives in both |
 | Forms | `formik` + `yup` (landlord), `react-hook-form` + `zod` (tenant) | Don't mix them |
@@ -99,7 +99,7 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 | Charts | `recharts` (landlord) | |
 | Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
 | Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 6 specs; the tenant portal ones need neither the database nor a demo-mode setting) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. `services/common/src/__integration__` pins the models' middleware (what a Mongoose upgrade rewrites). e2e coverage is thin |
-| Tooling | ESLint 10 flat config, Prettier 3, Husky + lint-staged | Each workspace's `eslint.config.mjs` builds on the root `eslint.base.mjs` (`javascript()` / `typescript()` / `nextjs()`; import rules via `eslint-plugin-import-x`, Next's rules via `eslint-config-next`). The landlord app keeps ESLint 8 and `.eslintrc` until its Next 16 move: don't add an `eslint.config.*` at the root, ESLint 8 would switch it to flat config |
+| Tooling | ESLint 10 flat config, Prettier 3, Husky + lint-staged | Each workspace's `eslint.config.mjs` builds on the root `eslint.base.mjs` (`javascript()` / `typescript()` / `nextjs()`; import rules via `eslint-plugin-import-x`, Next's rules via `eslint-config-next`; the landlord app turns the React Compiler rules off for now) |
 
 ---
 
@@ -303,5 +303,6 @@ Dev URLs: `http://localhost:8080/landlord` and `http://localhost:8080/tenant`.
 - **Use Node 24 for host-side tooling.** On Node 26, `jsonwebtoken`'s dependency `buffer-equal-constant-time` crashes at load; run such scripts in a `node:24` container.
 - **Root `resolutions` pins win over workspace versions.** Bumping a dependency in a workspace `package.json` is silently ignored if the root `package.json` pins it; update the pin too and check the installed version afterwards.
 - A truncated Chrome download in `~/.cache/puppeteer` makes `yarn install` fail; `PUPPETEER_SKIP_DOWNLOAD=true yarn install` avoids it (the images ship their own Chromium).
+- **Keep Next's standalone tree in the webapp images.** The landlord image runs from `/usr/app/webapps/landlord` with the root `node_modules` at `/usr/app/node_modules`: Turbopack links server packages from `.next/node_modules` with relative paths into that root, and flattening the tree breaks the links (the container stops at start-up).
 - Husky + lint-staged run eslint/prettier on commit. Don't fight the formatter — run `yarn format`.
 - Changelog entries go under `## [Unreleased]` in `CHANGELOG.md` (Keep a Changelog format). This fork keeps it current; add to it for user-visible changes.

@@ -92,8 +92,9 @@ export function nextjs({ typescript = false } = {}) {
         'out/',
         'coverage/',
         'next-env.d.ts',
-        // written at start-up (webapps/commonui/scripts)
-        'public/__ENV.js'
+        // static files, some generated (__ENV.js at start-up, the pdf.js
+        // worker at build): next lint never looked there either
+        'public/'
       ]
     },
     ...nextVitals,

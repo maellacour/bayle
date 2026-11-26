@@ -48,7 +48,11 @@ function _crawl(dir, nextDirFiles) {
   const files = fs.readdirSync(dir);
   files.forEach((file) => {
     const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
+    const stat = fs.lstatSync(filePath);
+    if (stat.isSymbolicLink()) {
+      // packages Turbopack links in .next/node_modules: not build output
+      return;
+    }
     if (stat.isDirectory()) {
       _crawl(filePath, nextDirFiles);
     } else {

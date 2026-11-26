@@ -90,12 +90,15 @@ Gates everything after it.
       `ObjectId()` without `new`, `.count()`, pre-hook `next()`, `{ new: true }`.
       Rewritten first in a form Mongoose 6 accepts, behind new integration
       tests of the models' middleware; then one commit per major.
-- [ ] Next.js 16 for both apps, pages router kept: `next-translate` 3,
-      replace the archived `@react-pdf-viewer` (removes the webpack alias
-      that blocks Turbopack), `middleware` to `proxy` in the tenant app,
-      replace `next-runtime-env` with the landlord's runtime env mechanism.
-      Their lint moves to ESLint 10 flat config on `eslint.base.mjs` with
-      `eslint-config-next` 16 (`next lint` is removed).
+- [x] Next.js 16 for both apps, pages router kept: `next-translate` 3,
+      `middleware` to `proxy` in the tenant app, replace `next-runtime-env`
+      with the landlord's runtime env mechanism. Their lint moves to ESLint
+      10 flat config on `eslint.base.mjs` with `eslint-config-next` 16
+      (`next lint` is removed). Both build and run on Turbopack: the pdf.js
+      alias became a `turbopack.resolveAlias`, so replacing the archived
+      `@react-pdf-viewer` was not needed for it (see step 5). Next 16
+      deprecates React 18, which Next 17 drops: the landlord's React 19 move
+      (step 5) is the next deadline.
 
 ## 4. Runtime upgrades
 
@@ -111,7 +114,14 @@ Gates everything after it.
 ## 5. Rewrites, area by area
 
 - [ ] Landlord app on React 19 (vaul, react-day-picker, next-themes,
-      lightbox, mobx-react-lite).
+      lightbox, mobx-react-lite). Required before Next.js 17.
+- [ ] Replace the archived `@react-pdf-viewer` (and the pdf.js alias it
+      needs), before or with React 19.
+- [ ] Landlord lint: turn on the React Compiler rules of
+      `eslint-plugin-react-hooks` 7 (`set-state-in-effect`,
+      `preserve-manual-memoization`, `refs`, `immutability`), off in
+      `webapps/landlord/eslint.config.mjs`: 36 findings in 24 components, to
+      fix area by area with the rewrite below.
 - [ ] Landlord, per area (dashboard, properties, leases, tenants, rents,
       accounting, organization last): TypeScript, react-query as the only
       data layer (MobX removed), react-hook-form + zod (formik and yup

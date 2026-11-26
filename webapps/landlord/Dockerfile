@@ -19,7 +19,6 @@ COPY --from=deps /usr/app ./
 COPY webapps/commonui/scripts webapps/commonui/scripts
 COPY webapps/commonui/utils webapps/commonui/utils
 COPY CHANGELOG.md .
-COPY webapps/landlord/.eslintrc.json webapps/landlord
 COPY webapps/landlord/locales webapps/landlord/locales
 COPY webapps/landlord/public webapps/landlord/public
 COPY webapps/landlord/src webapps/landlord/src
@@ -39,9 +38,11 @@ RUN chown -R 1000 /usr/app/webapps/landlord/.next && \
 FROM gcr.io/distroless/nodejs24-debian12
 WORKDIR /usr/app
 ENV NEXT_TELEMETRY_DISABLED=1
+# the standalone output kept as Next lays it out in a monorepo: Turbopack
+# links packages in .next/node_modules to the root node_modules
+COPY --from=build /usr/app/webapps/landlord/.next/standalone ./
+WORKDIR /usr/app/webapps/landlord
 COPY --from=build /usr/app/webapps/landlord/public ./public
-COPY --from=build /usr/app/webapps/landlord/.next/standalone/node_modules ./node_modules
-COPY --from=build /usr/app/webapps/landlord/.next/standalone/webapps/landlord ./
 COPY --from=build /usr/app/webapps/landlord/.next/static ./.next/static
 COPY --from=build /usr/app/webapps/commonui/scripts/generateruntimeenvfile.js ./
 COPY --from=build /usr/app/webapps/commonui/scripts/replacebasepath.js ./

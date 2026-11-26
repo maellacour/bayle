@@ -12,35 +12,33 @@ require('./scripts/copypdfworker').copyPdfWorker(
   path.join(__dirname, 'public')
 );
 
-module.exports = nextTranslate({
-  output: 'standalone',
-  experimental: {
-    externalDir: true
+module.exports = nextTranslate(
+  {
+    output: 'standalone',
+    experimental: {
+      externalDir: true
+    },
+    // the /_next/image optimizer endpoint is unused (plain <img> everywhere)
+    // and is a recurring unauthenticated-RCE target: keep it disabled
+    images: {
+      unoptimized: true
+    },
+    env: {
+      NEXT_PUBLIC_APP_VERSION: version,
+      NEXT_PUBLIC_CHANGELOG_ID: changelog.id
+    },
+    turbopack: {
+      resolveAlias: {
+        // @react-pdf-viewer loads pdfjs-dist: its legacy build
+        'pdfjs-dist': 'pdfjs-dist/legacy/build/pdf'
+      }
+    },
+    // base path cannot be set at runtime: https://github.com/vercel/next.js/discussions/41769
+    basePath: process.env.BASE_PATH || '',
+    productionBrowserSourceMaps: true
   },
-  // the /_next/image optimizer endpoint is unused (plain <img> everywhere)
-  // and is a recurring unauthenticated-RCE target: keep it disabled
-  images: {
-    unoptimized: true
-  },
-  env: {
-    NEXT_PUBLIC_APP_VERSION: version,
-    NEXT_PUBLIC_CHANGELOG_ID: changelog.id
-  },
-  webpack: (
-    config /*,
-    {
-     buildId, dev, isServer, defaultLoaders,  webpack
-    }
-    */
-  ) => {
-    config.resolve.alias['pdfjs-dist'] = path.join(
-      __dirname,
-      '../../node_modules/pdfjs-dist/legacy/build/pdf'
-    );
-
-    return config;
-  },
-  // base path cannot be set at runtime: https://github.com/vercel/next.js/discussions/41769
-  basePath: process.env.BASE_PATH || '',
-  productionBrowserSourceMaps: true
-});
+  {
+    // next-translate's page loader as a Turbopack rule, Next 16's bundler
+    turbopack: true
+  }
+);
