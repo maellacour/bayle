@@ -49,8 +49,16 @@ function getRequestLocale(request: NextRequest) {
   request.headers.forEach((value, key) => {
     requestHeaders[key] = value;
   });
-  const languages = new Negotiator({ headers: requestHeaders }).languages();
-  return match(languages, LOCALES, DEFAULT_LOCALE) as Locale;
+  // '*' (any language) is what a request without Accept-Language gets: it is
+  // not a locale, and the matcher throws on it as on any malformed tag
+  const languages = new Negotiator({ headers: requestHeaders })
+    .languages()
+    .filter((language) => language !== '*');
+  try {
+    return match(languages, LOCALES, DEFAULT_LOCALE) as Locale;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
 }
 
 function injectLocale(request: NextRequest) {

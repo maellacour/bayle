@@ -49,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The tenant portal answered every page with a server error to visitors whose browser sends no usable language preference (no `Accept-Language` header, only `*`, or a malformed one), as some privacy settings, crawlers and monitoring probes do. They now get the English pages.
 - Editing a text document (a lease contract or a letter written in the editor) now updates its last-modified date: it kept the creation date forever.
 - Opening the page of a tenant or property that no longer exists (a stale link, or a reload right after deleting it) crashed the landlord app; it now goes back to the list.
 - Opening or saving a property that no longer exists answers "not found" instead of a server error.
