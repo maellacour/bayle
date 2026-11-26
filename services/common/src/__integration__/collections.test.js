@@ -160,4 +160,25 @@ describe('Document findOneAndUpdate', () => {
     expect(updated.name).toBe('Renamed lease');
     expect(updated.createdDate).toEqual(doc.createdDate);
   });
+
+  it('stamps the edit, even when the update carries the old date', async () => {
+    const doc = await new Collections.Document({
+      realmId: 'realm-1',
+      name: 'Lease',
+      type: 'text'
+    }).save();
+    await tick();
+
+    // the pdfgenerator sets the edited document as the landlord app sent it,
+    // dates included
+    const updated = await Collections.Document.findOneAndUpdate(
+      { _id: doc._id, realmId: 'realm-1' },
+      { $set: { name: 'Renamed lease', updatedDate: doc.updatedDate } },
+      { returnDocument: 'after' }
+    );
+
+    expect(updated.updatedDate.getTime()).toBeGreaterThan(
+      doc.updatedDate.getTime()
+    );
+  });
 });

@@ -33,7 +33,7 @@ DocumentSchema.pre('save', function () {
 
 DocumentSchema.pre('findOneAndUpdate', function () {
   const update = this?.getUpdate();
-  if (!update || !('set' in update)) {
+  if (!update || !('$set' in update)) {
     return;
   }
   /* @ts-ignore */

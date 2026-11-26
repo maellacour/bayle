@@ -49,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Editing a text document (a lease contract or a letter written in the editor) now updates its last-modified date: it kept the creation date forever.
 - Opening the page of a tenant or property that no longer exists (a stale link, or a reload right after deleting it) crashed the landlord app; it now goes back to the list.
 - Opening or saving a property that no longer exists answers "not found" instead of a server error.
 - Editing a tenant who had already paid rent so that the contract no longer had rent data (for example by removing every property) silently erased the tenant's rents and payment history. The edit is now refused, as was intended.
