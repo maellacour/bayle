@@ -37,10 +37,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The self-hosting `docker-compose.yml` (the file the README has you download) now runs Bayle's own images, `ghcr.io/maellacour/bayle/*`. It still pulled the upstream MicroRealEstate images, so an install set up from the README ran none of Bayle's changes and fixes, the security fixes included. **If you self-host from that file: back up the database (see the README), download `docker-compose.yml` again, then run `docker compose pull && docker compose up -d`.**
 - The email send log now records the outcome of each send: a failed send is logged with its error (previously it left no trace at all), the landlord members copied on the email are recorded, and each entry carries its organization. The log is indexed, the status endpoint reports the send status, and it only returns the caller's own organization's entries (it used to return everyone's). Existing entries are stamped with their organization by the api on first start.
 - Individual landlords are now named by their organization name on PDF documents and emails; it used to be the first contact's name. Companies keep the company name.
-- Dependency updates with security fixes: next 14.2.35, mongoose 6.13.12, multer 2.5.0.
+- `multer` is updated to 2.5.0, with security fixes.
 - The services now use Mongoose 9 (MongoDB driver 7): Mongoose 6 stops receiving security fixes on 2027-02-01. No database migration is needed; MongoDB 7 stays supported.
-- The landlord app and the tenant portal now run on Next.js 16.4.6, built with Turbopack (Next.js 15 receives security fixes until 2027-01-31).
-- The landlord and tenant webapps now run on Next.js 15.5.29: the Next.js 14 line no longer receives security fixes. The tenant app moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
+- The landlord app and the tenant portal now run on Next.js 16.4.6, built with Turbopack: the Next.js 14 line no longer receives security fixes. The tenant portal moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
 - All services and webapps now run on Node.js 24 (LTS, supported until April 2028): the images were on Node.js 20, which reached end of life on 2026-04-30 and no longer receives security fixes. The CLI binaries are built on Node.js 24 too.
 - `jsonwebtoken` 9.0.3, which moves to `jws` 4 (CVE-2025-65945) and loads on Node.js 26. The access-token middleware now imports it as a whole module: 9.0.3 reorders its exports in a way that hid `verify` from the previous import, which would have rejected every API request.
 - The gateway's `http-proxy-middleware` is updated to 2.0.12 (CVE-2025-32996, CVE-2025-32997).
@@ -48,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The landlord PDF viewer loads the pdf.js worker from the app itself instead of `unpkg.com`: no third-party script runs in the landlord's browser any more, and viewing documents works on installs without internet access.
 - Document storage on Backblaze B2 now uses the AWS SDK v3: the v2 SDK has been out of support since 2025-09-08. The B2 settings are unchanged (a bare endpoint host name still works), each request uses its own organization's credentials instead of a process-wide setting, and a file missing from the bucket now answers "not found".
 - Emails sent through Mailgun now use Mailgun's official `mailgun.js` client instead of the unmaintained `nodemailer-mailgun-transport`. The Mailgun settings are unchanged.
+- For contributors: the repository moves to Yarn 4 (a global Yarn 1 hands off to the vendored release), Vitest instead of Jest, ESLint 10 with flat config and TypeScript 6. Run `yarn` once after pulling. The services' unit suites must keep 80% statement coverage, and integration suites run the api, the authenticator and the models against a real MongoDB (Docker required).
 
 ### Fixed
 
