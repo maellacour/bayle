@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-02
+
 ### Security
 
 - With CORS enabled, the gateway accepted credentialed cross-origin requests from lookalike domains: each dot of the app domain matched any character, so `mre-example.com` passed for `mre.example.com`. Only the app domain and its subdomains are accepted now. (The SameSite=Strict session cookies limited what such a site could do.)
