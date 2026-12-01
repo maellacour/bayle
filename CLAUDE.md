@@ -237,8 +237,7 @@ Token secrets are separate env vars in `.env`: `AUTHENTICATOR_ACCESS_TOKEN_SECRE
 
 Compose files layer: `docker-compose.microservices.base.yml` (shared definitions) + `.dev.yml` / `.prod.yml` / `.test.yml`. `docker-compose.yml` at the root is the **self-hosting** file consumed by end users.
 
-- `docker-compose.microservices.base.yml` pulls **`ghcr.io/maellacour/bayle/*`** — the fork's images.
-- `docker-compose.yml` (self-host) still pulls **`ghcr.io/microrealestate/microrealestate/*`** — upstream.
+- `docker-compose.microservices.base.yml` and `docker-compose.yml` (self-host, the file the README has users download) both pull **`ghcr.io/maellacour/bayle/*`**, the fork's images. The self-host file pulled upstream's (`ghcr.io/microrealestate/microrealestate/*`) until 2.5.0.
 
 The fork carries schema changes upstream doesn't have, so **mixing the two registries silently drops fields** (see CHANGELOG: "All services now consistently use fork images"). If you touch image references, keep every service on one registry.
 
