@@ -33,7 +33,7 @@ git clone https://github.com/microrealestate/microrealestate.git
 cd microrealestate
 ```
 
-#### Install de application dependencies
+#### Install application dependencies
 
 ```shell
 yarn
