@@ -1,4 +1,3 @@
-/* eslint-env node, mocha */
 // Test the compiled output (the source is TypeScript with no Jest transform
 // configured); deposit exposes named exports, imported here as a namespace.
 import * as Deposit from '../../../dist/utils/deposit.js';

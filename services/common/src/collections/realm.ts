@@ -93,7 +93,7 @@ const RealmSchema = new mongoose.Schema<CollectionTypes.Realm>({
 });
 //
 // hash application secrets before saving into database
-RealmSchema.pre('save', function (next) {
+RealmSchema.pre('save', function () {
   for (const app of this.applications) {
     // chick if first save to hash secret
     if (!app.createdDate) {
@@ -101,7 +101,6 @@ RealmSchema.pre('save', function (next) {
       app.clientSecret = bcrypt.hashSync(app.clientSecret, 10);
     }
   }
-  next();
 });
 
 export default mongoose.model<CollectionTypes.Realm>('Realm', RealmSchema);

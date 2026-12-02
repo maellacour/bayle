@@ -9,8 +9,8 @@ const baseURL =
   getServerEnv('GATEWAY_URL') ||
   'http://localhost';
 
-export default function getApiFetcher() {
-  const sessionToken = cookies().get('sessionToken')?.value;
+export default async function getApiFetcher() {
+  const sessionToken = (await cookies()).get('sessionToken')?.value;
   const apiFetcher = axios.create({
     baseURL,
     withCredentials,

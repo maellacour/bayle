@@ -18,8 +18,11 @@ import Head from 'next/head';
 import { InjectStoreContext } from '../store';
 import moment from 'moment';
 import { Roboto } from 'next/font/google';
+import { shouldRetryQuery } from '../utils/restcalls';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: shouldRetryQuery } }
+});
 
 const APP_TITLE = [config.APP_NAME, 'Landlord'];
 if (config.NODE_ENV === 'development') {

@@ -5,6 +5,7 @@ import {
   fetchTenants,
   QueryKeys
 } from '../../utils/restcalls';
+import { dashboardView } from '../../components/dashboard/dashboardView';
 import dynamic from 'next/dynamic';
 import KeyFigures from '../../components/dashboard/KeyFigures';
 import moment from 'moment';
@@ -14,6 +15,7 @@ import Portfolio from '../../components/dashboard/Portfolio';
 import Shortcuts from '../../components/dashboard/Shortcuts';
 import { Skeleton } from '../../components/ui/skeleton';
 import { StoreContext } from '../../store';
+import { toast } from 'sonner';
 import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import useTranslation from 'next-translate/useTranslation';
@@ -56,16 +58,16 @@ function Dashboard() {
     refetchOnMount: 'always',
     retry: 3
   });
-  const isLoading =
-    dashboardQuery.isLoading ||
-    tenantsQuery.isLoading ||
-    propertiesQuery.isLoading ||
-    leasesQuery.isLoading;
-  const isFirstConnection =
-    !leasesQuery?.data?.length ||
-    !dashboardQuery?.data?.overview?.propertyCount ||
-    !tenantsQuery?.data?.length ||
-    !propertiesQuery?.data?.length;
+  const view = dashboardView({
+    dashboard: dashboardQuery,
+    tenants: tenantsQuery,
+    properties: propertiesQuery,
+    leases: leasesQuery
+  });
+
+  if (view === 'error') {
+    toast.error(t('Something went wrong'));
+  }
 
   return (
     <Page
@@ -79,11 +81,11 @@ function Dashboard() {
           {moment().format('dddd LL')}
         </span>
       }
-      loading={isLoading}
+      loading={view === 'loading'}
       dataCy="dashboardPage"
     >
       <div className="flex flex-col gap-4">
-        {isFirstConnection ? (
+        {view === 'error' ? null : view === 'firstConnection' ? (
           <Shortcuts firstConnection className="w-full" />
         ) : (
           // The create actions stay a keystroke from the heading, then the

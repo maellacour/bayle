@@ -1,4 +1,5 @@
 import { Collections } from '@bayle/common';
+import { escapeFormulaChars } from '../utils/csv.js';
 import i18n from 'i18n';
 import moment from 'moment';
 import { Parser } from 'json2csv';
@@ -370,7 +371,12 @@ async function resultsAsCsv(req, res) {
     { label: i18n.__('Occupancy rate'), value: 'occupancyRate' }
   ];
 
-  const json2csv = new Parser({ fields, delimiter: ';', withBOM: true });
+  const json2csv = new Parser({
+    fields,
+    delimiter: ';',
+    withBOM: true,
+    transforms: [escapeFormulaChars]
+  });
   const csv = json2csv.parse(data);
   res.header('Content-Type', 'text/csv');
   return res.send(csv);

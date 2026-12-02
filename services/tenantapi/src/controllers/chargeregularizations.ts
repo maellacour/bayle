@@ -5,6 +5,7 @@ import {
   logger,
   ServiceError
 } from '@bayle/common';
+import { caseInsensitiveExactMatch } from '../utils.js';
 import { UserServicePrincipal } from '@bayle/types';
 
 const round = (value: number) => Math.round((value || 0) * 100) / 100;
@@ -25,7 +26,7 @@ export async function getSharedChargeRegularizations(
 
   const tenant = await Collections.Tenant.findOne({
     _id: tenantId,
-    'contacts.email': { $regex: new RegExp(email, 'i') }
+    'contacts.email': { $regex: caseInsensitiveExactMatch(email) }
   }).lean();
   if (!tenant) {
     throw new ServiceError('tenant not found', 404);
@@ -33,7 +34,8 @@ export async function getSharedChargeRegularizations(
 
   const regularizations = await Collections.ChargeRegularization.find({
     tenantId: tenant._id,
-    realmId: tenant.realmId,
+    // not populated here: the realm id
+    realmId: tenant.realmId as string,
     shared: true
   })
     .sort({ periodEnd: -1 })

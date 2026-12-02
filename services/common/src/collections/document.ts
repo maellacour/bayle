@@ -23,23 +23,21 @@ const DocumentSchema = new mongoose.Schema<CollectionTypes.Document>({
   updatedDate: Date
 });
 
-DocumentSchema.pre('save', function (next) {
+DocumentSchema.pre('save', function () {
   const now = new Date();
   if (!this.createdDate) {
     this.createdDate = now;
   }
   this.updatedDate = now;
-  next();
 });
 
-DocumentSchema.pre('findOneAndUpdate', function (next) {
+DocumentSchema.pre('findOneAndUpdate', function () {
   const update = this?.getUpdate();
-  if (!update || !('set' in update)) {
-    return next();
+  if (!update || !('$set' in update)) {
+    return;
   }
   /* @ts-ignore */
   update.$set.updatedDate = new Date();
-  next();
 });
 
 export default mongoose.model<CollectionTypes.Document>(

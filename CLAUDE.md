@@ -82,24 +82,24 @@ Data is multi-tenant by **realm** (an organization). Almost every collection car
 
 | Layer | Tech | Notes |
 |---|---|---|
-| Monorepo | Yarn 3 workspaces (`yarn@3.3.0`) | Workspaces: `cli`, `e2e`, `services/*`, `webapps/*`, `types` |
-| Runtime | Node.js 20 (`engines: v20`) | Distroless Docker images |
-| Backend | Express 4 + Mongoose 6 | ESM everywhere (`"type": "module"`) |
+| Monorepo | Yarn 4 workspaces (`yarn@4.18.1`, `node-modules` linker, per-project cache) | Workspaces: `cli`, `e2e`, `services/*`, `webapps/*`, `types`. The global `yarn` 1.x delegates to `.yarn/releases` through `yarnPath`; `workspaces foreach` needs `--all` |
+| Runtime | Node.js 24 (`engines: v24`) | Images: `node:24-bookworm-slim` / `node:24-alpine3.22` (api, pdfgenerator) to build, distroless `nodejs24-debian12` to run |
+| Backend | Express 4 + Mongoose 9 | ESM everywhere (`"type": "module"`). Pre middleware takes no `next()` (return or throw); `findOneAndUpdate` takes `returnDocument: 'after'` (`new: true` is deprecated) |
 | Database | MongoDB 7 | Data volume in `./data/mongodb` |
 | Cache / sessions | Redis 7.4 | Refresh tokens, OTP, app credentials |
-| Types | TypeScript 5.5 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS |
-| Landlord UI | Next.js 14 **pages router**, React 18 | MobX store, Tailwind + shadcn/radix, **plus legacy MUI v4** |
-| Tenant UI | Next.js 14 **app router**, React 18, TS | Tailwind + shadcn/radix, `react-hook-form` + zod |
-| Landlord state | `mobx` 6 + `mobx-react-lite` | Class stores, no Redux |
+| Types | TypeScript 6.0 (`types` workspace) | Newer services are TS; `api`/`authenticator`/`emailer`/`pdfgenerator` are still JS. The tsconfigs set `rootDir: ./src` (TS 6 defaults it to the tsconfig folder, which would move the output to `dist/src`) |
+| Landlord UI | Next.js 16 **pages router** (Turbopack), React 18 | Tailwind 3 + shadcn/radix (`src/components/ui`); MUI is gone. No `webpack` key in `next.config.js` (Next 16 refuses it under Turbopack): aliases go in `turbopack.resolveAlias`, and next-translate's plugin runs in its `turbopack` mode. Next 16 deprecates React 18 (dropped in Next 17) |
+| Tenant UI | Next.js 16 **app router** (Turbopack), React 19, TS | Tailwind 3 + shadcn/radix, `react-hook-form` + zod. `src/proxy.ts` (Next 16's name for middleware) redirects to a locale and checks the session. Browser-side config comes from `public/__ENV.js`, written at container start (`webapps/commonui/scripts/generateruntimeenvfile.js`), as in the landlord app |
+| Landlord state | `mobx` 6 + `@tanstack/react-query` 5 | Hybrid: react-query drives fetching/caching, but its query functions call MobX store methods (`src/utils/restcalls.js`), so the data lives in both |
 | Forms | `formik` + `yup` (landlord), `react-hook-form` + `zod` (tenant) | Don't mix them |
 | i18n | `next-translate` (landlord), custom `utils/i18n` (tenant), `i18n` pkg (services) | Locales: `en`, `fr-FR`, `de-DE`, `pt-BR`, `es-CO` |
 | PDF | `puppeteer`/chromium + `ejs` templates (pdfgenerator), `@react-pdf-viewer` (landlord) | |
 | Email | `nodemailer` / Mailgun / Gmail, `ejs` templates | |
 | Storage | Backblaze B2 via `aws-sdk` (S3 API) | Uploaded documents |
 | Charts | `recharts` (landlord) | |
-| Dates/money | `moment` (services + landlord), `date-fns` (tenant) | |
-| Tests | Jest (api, common, cli), Cypress (`e2e`) | Coverage is thin — mostly rent computation |
-| Tooling | ESLint 8, Prettier 3, Husky + lint-staged | |
+| Dates/money | `moment` (services, landlord, tenant) | `date-fns`: one tenant component, and the peer dependency of `react-day-picker` in landlord |
+| Tests | Vitest in every service + landlord (`vitest.config.js`, globals on, `clearMocks: false` as with Jest), Cypress (`e2e`, 6 specs; the tenant portal ones need neither the database nor a demo-mode setting) | ≥80% statements per service, enforced by `coverage.thresholds` (a single-file run fails it: add `--coverage.enabled=false`); module mocks are `vi.doMock` + a dynamic `await import`; `node scripts/coverage-report.mjs` prints the table. CI runs every suite on Node 24. Integration tests (`services/api/src/__integration__`) drive the api over HTTP against a real MongoDB, including cross-organization isolation. `services/common/src/__integration__` pins the models' middleware (what a Mongoose upgrade rewrites). e2e coverage is thin |
+| Tooling | ESLint 10 flat config, Prettier 3, Husky + lint-staged | Each workspace's `eslint.config.mjs` builds on the root `eslint.base.mjs` (`javascript()` / `typescript()` / `nextjs()`; import rules via `eslint-plugin-import-x`, Next's rules via `eslint-config-next`; the landlord app turns the React Compiler rules off for now) |
 
 ---
 
@@ -115,7 +115,8 @@ microrealestate/
 │   └── api/tenant/             # tenantapi request/response contracts
 ├── services/
 │   ├── common/src/         # @bayle/common — the shared backend lib
-│   │   ├── collections/    # Mongoose models: account, document, email, lease,
+│   │   ├── collections/    # Mongoose models: account, chargeregularization,
+│   │   │                   #   colocation, document, email, expense, lease,
 │   │   │                   #   property, realm, template, tenant
 │   │   └── utils/          # service.ts (bootstrap), environmentconfig, middlewares,
 │   │                       #   mongoclient, redisclient, crypto, logger, serviceerror
@@ -131,7 +132,8 @@ microrealestate/
 │   ├── emailer/            # JS — email parts: data/contents/recipients/attachments (port 8400)
 │   └── resetservice/       # TS — wipes DBs; DEV/CI only, never exposed in prod
 └── webapps/
-    ├── commonui/           # Shared React components + the locale files
+    ├── commonui/           # Docker runtime scripts (env file, base path) + 2 date utils
+    ├── landlord/locales/   # <locale>/common.json (next-translate)
     ├── landlord/src/       # Next pages router
     │   ├── pages/[organization]/...  # dashboard, rents, tenants, properties,
     │   │                             #   accounting, settings/*
@@ -141,6 +143,7 @@ microrealestate/
     │   ├── components/     # ui/ (shadcn) + domain folders (rents, tenants, properties…)
     │   ├── hooks/          # useFillStore, useFormatNumber, usePaymentTypes, useTimeout
     │   └── utils/          # fetch.js (axios instance), restcalls.js
+    ├── tenant/locales/     # <locale>.json (custom src/utils/i18n)
     └── tenant/src/         # Next app router, TS
         └── app/[lang]/{(signin),(restricted)}/...
 ```
@@ -165,7 +168,7 @@ Everything goes through the **gateway** (`:8080`). Nothing else is exposed publi
 Landlord API routes (`services/api/src/routes.js`) are all guarded by:
 `Middlewares.needAccessToken(ACCESS_TOKEN_SECRET)` → `Middlewares.checkOrganization()` → `Middlewares.notRoles(['tenant'])`.
 
-Route groups: `/realms`, `/dashboard`, `/leases`, `/tenants` (backed by **occupantmanager**), `/rents`, `/properties`, `/accounting`, `/emails`.
+Route groups: `/realms`, `/dashboard`, `/leases`, `/tenants` (backed by **occupantmanager**), `/rents`, `/properties`, `/expenses`, `/colocations`, `/chargeregularizations`, `/accounting`, `/emails`.
 
 **Naming trap:** the domain calls them *tenants*, the code often calls them *occupants* (`occupantmanager.js`), and "tenant" *also* means the tenant-facing app and its API. Read carefully before assuming.
 
@@ -184,7 +187,10 @@ Models live in `services/common/src/collections/`, typed in `types/src/common/co
 | **Property** | `realmId`, `type`, `name`, `surface`, `phone`, `digicode`, `address`, `price` |
 | **Document** | `realmId`, `tenantId`, `leaseId`, `templateId`, `type` (`text`\|`file`), `contents`/`html` (text) or `url`/`mimeType`/`versionId` (file) |
 | **Template** | `realmId`, `name`, `type` (`text`\|`fileDescriptor`), `contents`, `html`, `linkedResourceIds`, `required` |
-| **Email** | `templateName`, `recordId`, `params`, `sentTo`, `sentDate`, `status`, `emailId` — the send log |
+| **Email** | `realmId`, `templateName`, `recordId`, `params`, `sentTo`, `sentBcc`, `sentDate`, `status` (`sent`\|`failed`), `errorMessage`, `emailId` — the send log; failed sends are logged too |
+| **Expense** | `realmId`, `propertyId`, `category`, `amount`, `date`, `description`, `documentId` — landlord costs per property |
+| **Colocation** | `realmId`, `propertyId`, `name`, `members[]` (tenant + share) — several leases sharing one dwelling |
+| **ChargeRegularization** | `realmId`, `tenantId`, `periodStart`/`periodEnd`, `lines[]` (label/amount/recoverable), `applied*` (term, debt or discount), `shared` (visible to the tenant) |
 
 **`Tenant.properties[]` embeds a snapshot of the property** alongside the reference. Changing property shape means thinking about both.
 
@@ -194,7 +200,7 @@ Models live in `services/common/src/collections/`, typed in `types/src/common/co
 
 `1_base` → `2_debts` → `3_discounts` → `4_vats` → `5_balance` → `6_payments` → `7_total`
 
-Rents are stored per-term on the tenant (`rents`) and recomputed from the lease + payments. This is the most business-critical and most test-covered code in the repo (`services/api/src/__tests__/computeRent.test..js` — note the double dot in the filename). **Change it only with tests.**
+Rents are stored per-term on the tenant (`rents`) and recomputed from the lease + payments. This is the most business-critical and most test-covered code in the repo (`services/api/src/__tests__/computeRent.test.js`). **Change it only with tests.**
 
 ---
 
@@ -202,9 +208,11 @@ Rents are stored per-term on the tenant (`rents`) and recomputed from the lease 
 
 **Landlord:** email/password → `authenticator/landlord/signin` → access token (JWT, short-lived, kept in memory / MobX `User` store) + refresh token (httpOnly cookie, Redis-backed). Requests carry `Authorization: Bearer` + an `organizationId` header. The same endpoint also accepts **application credentials** (`clientId`/`clientSecret` from `Realm.applications`) for M2M.
 
-**Tenant:** passwordless — email → OTP / magic link (Redis, sent via emailer) → session cookie. Tenant emails come from the contacts set in the landlord app. Tenants are blocked from the landlord API by `Middlewares.notRoles(['tenant'])`.
+**Tenant:** passwordless — email → 6-digit code stored in Redis under `otp:<email>` (one pending code per email, 5 attempts, 5-minute TTL, sent via emailer) → httpOnly session cookie. Redeeming needs both the email and the code. Tenant emails come from the contacts set in the landlord app. Tenants are blocked from the landlord API by `Middlewares.notRoles(['tenant'])`; note `checkOrganization()` lets tenant cookie sessions through **without** setting `req.realm`, so a route that tenants can reach must check the role and the realm itself.
 
-Token secrets are three separate env vars: `AUTHENTICATOR_ACCESS_TOKEN_SECRET`, `AUTHENTICATOR_REFRESH_TOKEN_SECRET`, `AUTHENTICATOR_RESET_TOKEN_SECRET`. Third-party secrets in `Realm.thirdParties` are encrypted with `CIPHER_KEY` / `CIPHER_IV_KEY` (`common/utils/crypto.ts`).
+Credential endpoints (signin, signup, reset, tenant OTP) are rate limited per client IP (`authenticator/src/ratelimiter.js`). Passwords set on signup/reset must have 8+ characters with an upper, a lower and a digit (`authenticator/src/password.js`, mirrored in `landlord/src/utils/password.js` — keep in sync).
+
+Token secrets are separate env vars in `.env`: `AUTHENTICATOR_ACCESS_TOKEN_SECRET`, `AUTHENTICATOR_REFRESH_TOKEN_SECRET`, `AUTHENTICATOR_RESET_TOKEN_SECRET` (passed to containers as `ACCESS_TOKEN_SECRET` etc.). Third-party secrets in `Realm.thirdParties` are encrypted with AES-256-GCM and a random IV (`v2:`-prefixed) using `CIPHER_KEY` (`common/utils/crypto.ts`); `CIPHER_IV_KEY` is only needed to read legacy CBC values.
 
 ---
 
@@ -216,11 +224,11 @@ Token secrets are three separate env vars: `AUTHENTICATOR_ACCESS_TOKEN_SECRET`, 
 - **Shared code goes through `@bayle/common` / `@bayle/types`**, never a relative path across workspaces.
 - **`realmId` on every query.** A query without it is a cross-organization data leak.
 - **Async routes are wrapped** — `Middlewares.asyncWrapper(handler)`. Errors are `ServiceError(message, status)`.
-- **Landlord state is MobX** — class stores under `src/store`, hydrated server-side via `useFillStore`; fetching lives in the store, not in components.
-- **Landlord UI is mid-migration** — new components use Tailwind + `components/ui` (shadcn); MUI v4 remains in older screens. Prefer shadcn for new work; don't mass-convert existing screens.
-- **Landlord forms = formik + yup; tenant forms = react-hook-form + zod.** Follow the app you're in.
-- **Money and dates** — `moment` in services and landlord, `date-fns` in tenant. Amounts are plain numbers; formatting goes through `useFormatNumber` / `utils/numberformat.js`.
-- **Locale strings** live in `webapps/commonui/locales/<locale>/` (frontends) and `services/*/src/locales/` (emails, API messages). Regenerate with `yarn workspace @bayle/landlord run generateStrings`.
+- **Landlord state is MobX + react-query** — class stores under `src/store` hold the data; pages fetch through react-query (`useQuery`/`useMutation` with the functions in `src/utils/restcalls.js`, which call store methods), a few older pages through `useFillStore`. Store fetchers return `{ status }` instead of throwing, so check the status — react-query sees a failed fetch as a success.
+- **Landlord UI is Tailwind + `components/ui` (shadcn/radix).** MUI has been removed.
+- **Landlord forms = formik + yup; tenant forms = react-hook-form + zod.** Follow the app you're in. Formik shows yup's raw messages, so give user-facing rules a translated message (see `utils/password.js`).
+- **Money and dates** — `moment` everywhere. Amounts are plain numbers; formatting goes through `useFormatNumber` / `utils/numberformat.js`.
+- **Locale strings** live in `webapps/landlord/locales/<locale>/common.json`, `webapps/tenant/locales/<locale>.json` and `services/*/src/locales/` (emails, API messages). Regenerate the landlord ones with `yarn workspace @bayle/landlord run generateStrings`: it keeps only keys found as literal `t('…')` calls (or listed in `scripts/.keptkeys.json`).
 - **Nothing runs outside Docker.** Services resolve each other by container name (`http://api:8200`), so `node src/index.js` on the host will not work.
 
 ---
@@ -229,8 +237,7 @@ Token secrets are three separate env vars: `AUTHENTICATOR_ACCESS_TOKEN_SECRET`, 
 
 Compose files layer: `docker-compose.microservices.base.yml` (shared definitions) + `.dev.yml` / `.prod.yml` / `.test.yml`. `docker-compose.yml` at the root is the **self-hosting** file consumed by end users.
 
-- `docker-compose.microservices.base.yml` pulls **`ghcr.io/maellacour/bayle/*`** — the fork's images.
-- `docker-compose.yml` (self-host) still pulls **`ghcr.io/microrealestate/microrealestate/*`** — upstream.
+- `docker-compose.microservices.base.yml` and `docker-compose.yml` (self-host, the file the README has users download) both pull **`ghcr.io/maellacour/bayle/*`**, the fork's images. The self-host file pulled upstream's (`ghcr.io/microrealestate/microrealestate/*`) until 2.5.0.
 
 The fork carries schema changes upstream doesn't have, so **mixing the two registries silently drops fields** (see CHANGELOG: "All services now consistently use fork images"). If you touch image references, keep every service on one registry.
 
@@ -241,7 +248,7 @@ Ports: gateway `8080`, authenticator `8000`, api `8200`, tenantapi `8250`, pdfge
 ## Running the Project
 
 ```bash
-# Install deps (Yarn 3 workspaces)
+# Install deps (Yarn 4 workspaces)
 yarn
 
 # DEV — hot reload, logs in console, resetservice enabled
@@ -265,10 +272,13 @@ yarn bayle configure     # regenerate .env prompts; keeps existing secrets
 yarn bayle dumpdb
 yarn bayle restoredb
 
-# Tests
-yarn workspace @bayle/api run test     # Jest (needs --experimental-vm-modules, already wired)
-yarn workspace @bayle/common run test
-yarn e2e:ci      # Cypress headless, app must be running in CI mode
+# Tests — Vitest per workspace
+yarn workspace @bayle/<common|api|authenticator|emailer|pdfgenerator|tenantapi|gateway|landlord> run test
+node scripts/coverage-report.mjs   # per-workspace coverage table (run the tests first)
+yarn workspace @bayle/common run test:integration   # the models' hooks (hashing, timestamps) against a real MongoDB, after a build
+yarn workspace @bayle/api run test:integration   # api routes against a real MongoDB (docker required: testcontainers)
+yarn workspace @bayle/authenticator run test:integration   # sign-in, tokens, OTP, rate limit against real MongoDB + Redis
+yarn e2e:ci      # Cypress headless against a running dev/ci stack — WIPES the database (see Gotchas)
 yarn e2e:run     # Cypress with browser
 yarn e2e:open    # Cypress UI
 
@@ -288,6 +298,10 @@ Dev URLs: `http://localhost:8080/landlord` and `http://localhost:8080/tenant`.
 - **`types` and `common` must be built before anything that imports them.** The `dev` scripts handle this (`clean` → `transpile` → parallel watches); a bare `next dev` or `node` will not.
 - Mongo 7 is **not** compatible with pre-1.0.0-alpha.1 databases — `bayle dumpdb`, wipe `data/mongodb`, `bayle restoredb`.
 - `resetservice` is gated on `!config.PRODUCTION` in the gateway. Keep it that way.
-- The landlord app has both `date-fns` and `moment` installed; existing code overwhelmingly uses `moment`.
+- **The Cypress suite wipes the database** through `/api/reset` (accounts, realms, tenants…). Dump it first (`docker exec microrealestate-mongo-1 mongodump --db=demodb --gzip --archive=/backup/<name>.gz`, `./backup` is mounted) and restore with `mongorestore --drop`.
+- **Use Node 24 for host-side tooling.** On Node 26, `jsonwebtoken`'s dependency `buffer-equal-constant-time` crashes at load; run such scripts in a `node:24` container.
+- **Root `resolutions` pins win over workspace versions.** Bumping a dependency in a workspace `package.json` is silently ignored if the root `package.json` pins it; update the pin too and check the installed version afterwards.
+- A truncated Chrome download in `~/.cache/puppeteer` makes `yarn install` fail; `PUPPETEER_SKIP_DOWNLOAD=true yarn install` avoids it (the images ship their own Chromium).
+- **Keep Next's standalone tree in the webapp images.** The landlord image runs from `/usr/app/webapps/landlord` with the root `node_modules` at `/usr/app/node_modules`: Turbopack links server packages from `.next/node_modules` with relative paths into that root, and flattening the tree breaks the links (the container stops at start-up).
 - Husky + lint-staged run eslint/prettier on commit. Don't fight the formatter — run `yarn format`.
 - Changelog entries go under `## [Unreleased]` in `CHANGELOG.md` (Keep a Changelog format). This fork keeps it current; add to it for user-visible changes.

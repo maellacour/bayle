@@ -5,7 +5,7 @@ services:
   mongo:
     command: --quiet --logpath /dev/null
     ports:
-      - '$MONGO_PORT:$MONGO_PORT'
+      - '127.0.0.1:$MONGO_PORT:$MONGO_PORT'
   ###############################################################################
   # ResetService
   ###############################################################################
@@ -36,7 +36,7 @@ services:
     expose:
       - '$RESETSERVICE_PORT'
     ports:
-      - '$RESETSERVICE_DEBUG_PORT:9230'
+      - '127.0.0.1:$RESETSERVICE_DEBUG_PORT:9230'
     networks:
       - net
     depends_on:
@@ -64,7 +64,7 @@ services:
       - ./services/gateway/package.json:/usr/app/services/gateway/package.json
       - ./services/gateway/tsconfig.json:/usr/app/services/gateway/tsconfig.json
     ports:
-      - '$GATEWAY_DEBUG_PORT:9225'
+      - '127.0.0.1:$GATEWAY_DEBUG_PORT:9225'
     depends_on:
       - resetservice
   ###############################################################################
@@ -87,7 +87,7 @@ services:
       - ./services/authenticator/src:/usr/app/services/authenticator/src
       - ./services/authenticator/package.json:/usr/app/services/authenticator/package.json
     ports:
-      - '$AUTHENTICATOR_DEBUG_PORT:9226'
+      - '127.0.0.1:$AUTHENTICATOR_DEBUG_PORT:9226'
   ###############################################################################
   # PDFGenerator
   ###############################################################################
@@ -111,7 +111,7 @@ services:
       - ./services/pdfgenerator/uploads:/usr/app/services/pdfgenerator/uploads
       - ./services/pdfgenerator/package.json:/usr/app/services/pdfgenerator/package.json
     ports:
-      - '$PDFGENERATOR_DEBUG_PORT:9227'
+      - '127.0.0.1:$PDFGENERATOR_DEBUG_PORT:9227'
   ###############################################################################
   # Emailer
   ###############################################################################
@@ -132,7 +132,7 @@ services:
       - ./services/emailer/src:/usr/app/services/emailer/src
       - ./services/emailer/package.json:/usr/app/services/emailer/package.json
     ports:
-      - '$EMAILER_DEBUG_PORT:9228'
+      - '127.0.0.1:$EMAILER_DEBUG_PORT:9228'
   ###############################################################################
   # api
   ###############################################################################
@@ -154,7 +154,7 @@ services:
       - ./services/api/src:/usr/app/services/api/src
       - ./services/api/package.json:/usr/app/services/api/package.json
     ports:
-      - '$API_DEBUG_PORT:9229'
+      - '127.0.0.1:$API_DEBUG_PORT:9229'
   ###############################################################################
   # tenantapi
   ###############################################################################
@@ -176,7 +176,7 @@ services:
       - ./services/tenantapi/package.json:/usr/app/services/tenantapi/package.json
       - ./services/tenantapi/tsconfig.json:/usr/app/services/tenantapi/tsconfig.json
     ports:
-      - '$TENANTAPI_DEBUG_PORT:9240'
+      - '127.0.0.1:$TENANTAPI_DEBUG_PORT:9240'
   ###############################################################################
   # Landlord frontend
   ###############################################################################

@@ -11,6 +11,7 @@ import {
   TenantAPI,
   UserServicePrincipal
 } from '@bayle/types';
+import { caseInsensitiveExactMatch } from '../utils.js';
 import moment from 'moment';
 
 export async function getOneTenant(
@@ -30,7 +31,7 @@ export async function getOneTenant(
     MongooseDocument<CollectionTypes.Tenant>
   >({
     _id: tenantId,
-    'contacts.email': { $regex: new RegExp(email, 'i') }
+    'contacts.email': { $regex: caseInsensitiveExactMatch(email) }
   }).populate<{
     realmId: CollectionTypes.Realm;
     leaseId: CollectionTypes.Lease;
@@ -64,7 +65,7 @@ export async function getAllTenants(
   const dbTenants = await Collections.Tenant.find<
     MongooseDocument<CollectionTypes.Tenant>
   >({
-    'contacts.email': { $regex: new RegExp(email, 'i') }
+    'contacts.email': { $regex: caseInsensitiveExactMatch(email) }
   }).populate<{
     realmId: CollectionTypes.Realm;
     leaseId: CollectionTypes.Lease;

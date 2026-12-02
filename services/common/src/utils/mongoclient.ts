@@ -52,9 +52,11 @@ export default class MongoClient {
   }
 
   async dropCollection(collection: string) {
-    if (this._connection) {
+    // db is set once the connection is open
+    const db = this._connection?.connection.db;
+    if (db) {
       logger.debug(`dropping collection ${collection}...`);
-      await this._connection.connection.db.dropCollection(collection);
+      await db.dropCollection(collection);
       logger.debug(`collection ${collection} dropped`);
     }
   }

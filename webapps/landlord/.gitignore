@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 # generated at build time from CHANGELOG.md
 /src/generated/
+
+# pdf.js worker copied from pdfjs-dist at dev/build time (scripts/copypdfworker.js)
+pdf.worker.min.js

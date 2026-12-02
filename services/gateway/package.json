@@ -1,13 +1,13 @@
 {
   "name": "@bayle/gateway",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Microservices gateway",
   "author": "Mael Lacour",
   "license": "MIT",
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "clean:types": "rimraf ../../types/dist",
     "clean:common": "rimraf ../common/dist",
     "clean:service": "rimraf dist",
@@ -28,19 +28,22 @@
   },
   "dependencies": {
     "@bayle/common": "*",
-    "axios": "1.19.0",
+    "axios": "1.21.0",
     "cors": "2.8.5",
-    "http-proxy-middleware": "2.0.7"
+    "helmet": "8.3.0",
+    "http-proxy-middleware": "2.0.12"
   },
   "devDependencies": {
     "@bayle/types": "*",
     "@types/cors": "2.8.15",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-plugin-import": "2.29.1",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.14.0",
     "npm-run-all": "4.1.5",
     "rimraf": "6.0.1",
+    "supertest": "6.1.3",
     "tsx": "3.14.0",
-    "typescript": "5.5.4"
+    "typescript": "6.0.3",
+    "vite": "8.1.7",
+    "vitest": "5.1.0"
   }
 }

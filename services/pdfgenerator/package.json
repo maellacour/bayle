@@ -1,12 +1,12 @@
 {
   "name": "@bayle/pdfgenerator",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Generates PDF documents (letters, contracts, invoices...)",
   "main": "./src/index.js",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "clean:types": "rimraf ../../types/dist",
     "clean:common": "rimraf ../common/dist",
     "clean": "npm-run-all clean:types clean:common",
@@ -32,30 +32,29 @@
   "author": "Mael Lacour",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1164.0",
     "@bayle/common": "*",
     "async-mutex": "0.5.0",
-    "aws-sdk": "2.1677.0",
     "ejs": "3.1.10",
+    "file-type": "22.3.0",
     "file-url": "3.0.0",
     "fs-extra": "10.1.0",
-    "handlebars": "4.7.7",
     "i18n": "0.14.2",
-    "jsonwebtoken": "9.0.0",
     "locale": "0.1.0",
     "moment": "2.29.4",
-    "multer": "1.4.5-lts.1",
+    "multer": "2.5.0",
     "puppeteer": "23.2.1",
     "sanitize-filename": "1.6.3"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "7.15.0",
-    "@typescript-eslint/parser": "7.15.0",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-plugin-import": "2.29.1",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.14.0",
     "nodemon": "3.1.4",
     "npm-run-all": "4.1.5",
     "rimraf": "6.0.1",
-    "typescript": "5.5.4"
+    "supertest": "6.1.3",
+    "typescript": "6.0.3",
+    "vite": "8.1.7",
+    "vitest": "5.1.0"
   }
 }

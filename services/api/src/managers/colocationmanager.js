@@ -116,7 +116,7 @@ export async function update(req, res) {
   const dbColocation = await Collections.Colocation.findOneAndUpdate(
     { realmId: realm._id, _id: req.body._id },
     { ...fields, updatedDate: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 
   if (!dbColocation) {

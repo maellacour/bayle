@@ -65,7 +65,7 @@ export async function update(req, res) {
         _id: req.body._id
       },
       { ...pickEditableFields(req.body), updatedDate: new Date() },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
 
   if (!dbRegularization) {
@@ -243,7 +243,7 @@ export async function apply(req, res) {
         updatedDate: new Date()
       }
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 
   const freshTenant = await loadTenant(realm._id, regularization.tenantId);
@@ -310,7 +310,7 @@ export async function unapply(req, res) {
         appliedDescription: ''
       }
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 
   const freshTenant = await loadTenant(realm._id, regularization.tenantId);

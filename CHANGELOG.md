@@ -6,6 +6,68 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-02
+
+### Security
+
+- With CORS enabled, the gateway accepted credentialed cross-origin requests from lookalike domains: each dot of the app domain matched any character, so `mre-example.com` passed for `mre.example.com`. Only the app domain and its subdomains are accepted now. (The SameSite=Strict session cookies limited what such a site could do.)
+- A tenant could be created or edited with the lease or a property of another organization, and the tenant was then returned with that lease or property filled in: a signed-in landlord could read any organization's property (name, address, price) or lease by its id, and those details could reach the tenant's emails and documents. A tenant now only accepts the organization's own lease and properties.
+- Any signed-in landlord could crash the api, emailer, pdfgenerator, tenantapi or authenticator service with a single request carrying a malformed organization id: the failed lookup was never handled, and Node exits on an unhandled error. A malformed id is now answered with "not found", and a failed organization lookup with an error response, without stopping the service.
+- Generating a rent document (invoice, rent call, payment history...) now requires the tenant to belong to the caller's organization: the route accepted any tenant id, letting an authenticated user read another organization's rent documents, including the landlord's bank details and signature. From the tenant portal, a tenant can only generate documents about their own record.
+- Every pdfgenerator route other than document generation now rejects tenant sessions, which could previously list, modify or delete the documents and templates of an arbitrary organization by naming it in a header.
+- Files read, deleted or linked under the uploads volume (landlord signature, scanned documents) must now live in the caller organization's own upload folder. This closes a cross-organization file read/delete through the signature and document routes, and an arbitrary-file read where a crafted `signature` value was embedded base64 into a generated PDF.
+- Document template fields are resolved with a plain property lookup instead of compiling the stored field marker with Handlebars — a template-injection vector; the handlebars dependency is removed.
+- The tenant portal matches the signed-in email exactly (case-insensitively) instead of as an unanchored regular expression, which could match other tenants' records — across organizations — when an email contained regex characters or was a substring of another address.
+- Request bodies and query strings are stripped of MongoDB operators: the sanitization middleware was configured but never actually installed.
+- The self-hosting `docker-compose.yml` no longer falls back to publicly known default secrets (`access_token_secret`, `cipher_key`...); compose now refuses to start until real secrets are provided.
+- The Next.js image optimization endpoint (`/_next/image`) is disabled in both webapps: it is unused and affected by unauthenticated remote-code-execution advisories with no fix on the Next 14 line (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4).
+- Signing in to the tenant portal now requires the email address the code was sent to along with the 6-digit code. A code is valid for one email only, for five attempts, is replaced by any newer code, and expires from the session store with its five-minute lifetime — a guessed code alone no longer signs anyone in. Pending codes issued before the upgrade are invalidated: request a new one.
+- Credential endpoints (sign in and sign up, password reset, tenant sign-in code) are rate limited per client IP — 100 requests per 15 minutes; the gateway forwards the client IP to the authenticator for this.
+- Refresh tokens, session tokens, reset tokens and sign-in codes are no longer written to the logs, and their Redis entries expire with the token lifetime instead of accumulating forever.
+- The tenant session token is no longer returned in the sign-in response body; the httpOnly cookie is its only transport.
+- Third-party secrets (SMTP/Gmail/Mailgun/Backblaze credentials) are now encrypted with AES-256-GCM and a fresh random IV per value. They were encrypted with a static IV and no integrity tag, which made identical secrets recognizable in the database and ciphertexts tamperable. The api re-encrypts stored values on first start; values not yet migrated stay readable.
+- Dependency security updates: axios 1.21.0, nodemailer 10.3.1 and nanoid 3.3.20 (the root resolution pins kept axios and nanoid on vulnerable versions regardless of the workspace manifests).
+- The gateway sends the standard security headers (content-type sniffing disabled, frame embedding denied, strict transport security, referrer policy) and marks every API response `Cache-Control: no-store`.
+- Uploaded files are verified against their actual content: a script or HTML file declared as an image or PDF is now rejected, and stored files are served as plain downloads instead of letting the browser guess — and possibly execute — their type.
+- Accounting CSV exports escape cells starting with a formula character (`=`, `+`, `-`, `@`), which spreadsheet applications would otherwise evaluate when the export is opened.
+- The dev compose file binds MongoDB and the Node.js inspector ports to 127.0.0.1 instead of every network interface.
+- A member could move one of their organization's properties, tenants or not-yet-used leases into another organization, by naming it in the update request. Updates now always keep the record in the member's own organization.
+- Passwords set on sign up or password reset must now have at least 8 characters, with an uppercase letter, a lowercase letter and a digit. Existing passwords keep working; a password rejected on reset does not use up the reset link.
+
+### Changed
+
+- The self-hosting `docker-compose.yml` (the file the README has you download) now runs Bayle's own images, `ghcr.io/maellacour/bayle/*`. It still pulled the upstream MicroRealEstate images, so an install set up from the README ran none of Bayle's changes and fixes, the security fixes included. **If you self-host from that file: back up the database (see the README), download `docker-compose.yml` again, then run `docker compose pull && docker compose up -d`.**
+- The email send log now records the outcome of each send: a failed send is logged with its error (previously it left no trace at all), the landlord members copied on the email are recorded, and each entry carries its organization. The log is indexed, the status endpoint reports the send status, and it only returns the caller's own organization's entries (it used to return everyone's). Existing entries are stamped with their organization by the api on first start.
+- Individual landlords are now named by their organization name on PDF documents and emails; it used to be the first contact's name. Companies keep the company name.
+- `multer` is updated to 2.5.0, with security fixes.
+- The services now use Mongoose 9 (MongoDB driver 7): Mongoose 6 stops receiving security fixes on 2027-02-01. No database migration is needed; MongoDB 7 stays supported.
+- The landlord app and the tenant portal now run on Next.js 16.4.6, built with Turbopack: the Next.js 14 line no longer receives security fixes. The tenant portal moves to React 19; the landlord app stays on React 18 for now, as several of its libraries do not support React 19 yet.
+- All services and webapps now run on Node.js 24 (LTS, supported until April 2028): the images were on Node.js 20, which reached end of life on 2026-04-30 and no longer receives security fixes. The CLI binaries are built on Node.js 24 too.
+- `jsonwebtoken` 9.0.3, which moves to `jws` 4 (CVE-2025-65945) and loads on Node.js 26. The access-token middleware now imports it as a whole module: 9.0.3 reorders its exports in a way that hid `verify` from the previous import, which would have rejected every API request.
+- The gateway's `http-proxy-middleware` is updated to 2.0.12 (CVE-2025-32996, CVE-2025-32997).
+- Transitive dependencies with known advisories are pinned to fixed versions: `basic-ftp` 6.2.4 (critical path traversal; pulled in by Puppeteer), `postcss` 8.5.23 and `brace-expansion` 1.1.21 / 2.1.7.
+- The landlord PDF viewer loads the pdf.js worker from the app itself instead of `unpkg.com`: no third-party script runs in the landlord's browser any more, and viewing documents works on installs without internet access.
+- Document storage on Backblaze B2 now uses the AWS SDK v3: the v2 SDK has been out of support since 2025-09-08. The B2 settings are unchanged (a bare endpoint host name still works), each request uses its own organization's credentials instead of a process-wide setting, and a file missing from the bucket now answers "not found".
+- Emails sent through Mailgun now use Mailgun's official `mailgun.js` client instead of the unmaintained `nodemailer-mailgun-transport`. The Mailgun settings are unchanged.
+- For contributors: the repository moves to Yarn 4 (a global Yarn 1 hands off to the vendored release), Vitest instead of Jest, ESLint 10 with flat config and TypeScript 6. Run `yarn` once after pulling. The services' unit suites must keep 80% statement coverage, and integration suites run the api, the authenticator and the models against a real MongoDB (Docker required).
+
+### Fixed
+
+- The tenant portal answered every page with a server error to visitors whose browser sends no usable language preference (no `Accept-Language` header, only `*`, or a malformed one), as some privacy settings, crawlers and monitoring probes do. They now get the English pages.
+- Editing a text document (a lease contract or a letter written in the editor) now updates its last-modified date: it kept the creation date forever.
+- Opening the page of a tenant or property that no longer exists (a stale link, or a reload right after deleting it) crashed the landlord app; it now goes back to the list.
+- Opening or saving a property that no longer exists answers "not found" instead of a server error.
+- Editing a tenant who had already paid rent so that the contract no longer had rent data (for example by removing every property) silently erased the tenant's rents and payment history. The edit is now refused, as was intended.
+- Contracts used by tenants were always shown as unused, so the landlord app offered to change their terms or delete them, which then failed. Renaming a used contract that had no description also failed with an error.
+- Sending emails through a custom SMTP server ignored the configured port and always used nodemailer's default (587, or 465 with TLS), so an SMTP relay on any other port was unreachable. The configured port is now used.
+- The SMTP server field in the third-parties settings validated as an email address, so a hostname (`host.docker.internal`, `localhost`, a machine on the LAN...) could not be saved. It now accepts hostnames.
+- Reminder emails could address an individual landlord as "undefined Jane Doe": the legal structure prefix was shown whenever company information existed on the organization — and saving Settings > Billing created it even for individuals. The prefix now only shows for companies with a legal structure set, and the billing form no longer creates company information for individuals.
+- The header of PDF documents never listed the landlord's contact phones and email (broken loop over the contacts).
+- The legal representative never appeared in the company signature of PDF documents (field name typo).
+- Creating a company organization (first access) did not save its company details: the company name, legal form, identification numbers and capital were dropped, so the organization was stored as a company without them. Its documents and emails then showed an empty landlord name, and its rent documents and final reminder emails could not be generated. New organizations now save the details. **If your organization is a company, open Settings > Landlord and save it once**; until then, documents use the organization name.
+- A failed email showed on the rents page as a document sent. Failed sends are now left out of the sent documents.
+- When the dashboard data failed to load, an established landlord was shown the first-steps onboarding as if the account were empty; it now shows an error. More generally, a failed load or save in the landlord app no longer passes for a success: the error message shows, and the member and application dialogs stay open so the change can be retried.
+
 ## [2.4.1] - 2026-10-13
 
 ### Changed

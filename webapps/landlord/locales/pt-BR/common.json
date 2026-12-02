@@ -589,5 +589,6 @@
   "Fixed": "Corrigido",
   "Removed": "Removido",
   "Security": "Segurança",
-  "Deprecated": "Obsoleto"
+  "Deprecated": "Obsoleto",
+  "Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit": "Use pelo menos 8 caracteres, com uma letra maiúscula, uma letra minúscula e um número"
 }

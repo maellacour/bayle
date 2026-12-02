@@ -9,7 +9,7 @@ export default async function getServerSession(): Promise<Session | null> {
     session = mockedSession;
   } else {
     try {
-      const response = await getApiFetcher().get(
+      const response = await (await getApiFetcher()).get(
         '/api/v2/authenticator/tenant/session'
       );
       session = response.data;

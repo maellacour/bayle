@@ -1,4 +1,3 @@
-/* eslint-env node, jest */
 import * as Contract from '../managers/contract.js';
 import * as CR from '@bayle/common/dist/utils/charges.js';
 import moment from 'moment';

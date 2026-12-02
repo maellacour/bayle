@@ -4,6 +4,7 @@ import React, { useContext } from 'react';
 import config from '../config';
 import ErrorPage from 'next/error';
 import Link from '../components/Link';
+import { passwordSchema } from '../utils/password';
 import SignInUpLayout from '../components/SignInUpLayout';
 import { StoreContext } from '../store';
 import { SubmitButton } from '../components/formfields';
@@ -19,17 +20,17 @@ const initialValues = {
   password: ''
 };
 
-const validationSchema = Yup.object().shape({
-  firstName: Yup.string().required(),
-  lastName: Yup.string().required(),
-  email: Yup.string().email().required(),
-  password: Yup.string().required()
-});
-
 export default function SignUp() {
   const { t } = useTranslation('common');
   const store = useContext(StoreContext);
   const router = useRouter();
+
+  const validationSchema = Yup.object().shape({
+    firstName: Yup.string().required(),
+    lastName: Yup.string().required(),
+    email: Yup.string().email().required(),
+    password: passwordSchema(t)
+  });
 
   if (!config.SIGNUP) {
     return <ErrorPage statusCode={404} />;
@@ -47,6 +48,13 @@ export default function SignUp() {
         switch (status) {
           case 422:
             toast.error(t('Some fields are missing'));
+            return;
+          case 400:
+            toast.error(
+              t(
+                'Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit'
+              )
+            );
             return;
           case 409:
             toast.error(t('This user is already registered'));

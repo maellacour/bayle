@@ -1,8 +1,7 @@
-/* eslint-env node, mocha */
 import { fileURLToPath } from 'url';
 import i18n from 'i18n';
-import { jest } from '@jest/globals';
 import path from 'path';
+import { vi } from 'vitest';
 
 // The CSV export translates its column labels; the service configures i18n at
 // startup, so the test has to do it against the real locale files.
@@ -26,7 +25,7 @@ let expenseFilter;
 
 const lean = (data) => ({ lean: () => Promise.resolve(data) });
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections: {
     Property: {
       find: (filter) => {
@@ -87,7 +86,7 @@ async function run(query) {
     params: { year: String(YEAR) },
     query
   };
-  const res = { json: jest.fn() };
+  const res = { json: vi.fn() };
   await PropertyAccountingManager.all(req, res);
   return res.json.mock.calls[0][0];
 }
@@ -99,15 +98,15 @@ describe('propertyaccountingmanager', () => {
   // determinism. Default to a point after YEAR, where every 2026 term counts as
   // called; tests about the year-in-progress override this.
   beforeAll(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterAll(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   beforeEach(() => {
-    jest.setSystemTime(new Date(YEAR + 1, 5, 15));
+    vi.setSystemTime(new Date(YEAR + 1, 5, 15));
     dbProperties = [];
     dbTenants = [];
     dbExpenses = [];
@@ -195,7 +194,7 @@ describe('propertyaccountingmanager', () => {
   it('counts rents called up to today only, for the year in progress', async () => {
     // Mid-September of the reporting year: terms up to September are called,
     // the December term is not raised yet and must not inflate the charged rent.
-    jest.setSystemTime(new Date(YEAR, 8, 15));
+    vi.setSystemTime(new Date(YEAR, 8, 15));
     dbProperties = [property('p1', 'Studio')];
     dbTenants = [
       {
@@ -523,7 +522,7 @@ describe('propertyaccountingmanager', () => {
       realm: { _id: 'realm-1', locale: 'en', currency: 'EUR' },
       params: { year: String(YEAR) }
     };
-    const res = { header: jest.fn(), send: jest.fn() };
+    const res = { header: vi.fn(), send: vi.fn() };
 
     await PropertyAccountingManager.csv.results(req, res);
 

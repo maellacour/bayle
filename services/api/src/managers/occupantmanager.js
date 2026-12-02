@@ -1,11 +1,6 @@
 import * as Contract from './contract.js';
 import * as FD from './frontdata.js';
-import {
-  Collections,
-  logger,
-  Service,
-  ServiceError
-} from '@bayle/common';
+import { Collections, logger, Service, ServiceError } from '@bayle/common';
 import axios from 'axios';
 import { customAlphabet } from 'nanoid';
 import moment from 'moment';
@@ -69,7 +64,7 @@ async function _fetchTenants(realmId, tenantId) {
     realmId
   };
   if (tenantId) {
-    $match._id = Collections.ObjectId(tenantId);
+    $match._id = new Collections.ObjectId(tenantId);
   }
 
   const tenants = await Collections.Tenant.aggregate([
@@ -204,6 +199,42 @@ async function _resolveFrequency(realm, tenant, originalTenant) {
   return 'months';
 }
 
+// A tenant may only reference its own organization's lease and properties:
+// tenants are read with these references populated without a realm filter
+// (here, in the emailer and in the pdfgenerator), so a foreign id would
+// expose another organization's lease or property.
+async function _checkReferences(
+  realm,
+  occupant,
+  propertyMap,
+  originalOccupant
+) {
+  const knownPropertyIds = new Set([
+    ...Object.keys(propertyMap),
+    // a property deleted since it was rented stays on the tenant
+    ...(originalOccupant?.properties || []).map(({ propertyId }) => propertyId)
+  ]);
+  if (
+    occupant.properties?.some(
+      ({ propertyId }) => !knownPropertyIds.has(propertyId)
+    )
+  ) {
+    logger.error('tenant property not found in the organization');
+    throw new ServiceError('property not found', 422);
+  }
+
+  if (occupant.leaseId && occupant.leaseId !== originalOccupant?.leaseId) {
+    const lease = await Collections.Lease.exists({
+      _id: occupant.leaseId,
+      realmId: realm._id
+    });
+    if (!lease) {
+      logger.error('tenant lease not found in the organization');
+      throw new ServiceError('lease not found', 422);
+    }
+  }
+}
+
 function _propertiesHaveRentData(properties) {
   return (
     properties?.length &&
@@ -226,6 +257,7 @@ export async function add(req, res) {
   }
 
   const propertyMap = await _buildPropertyMap(realm);
+  await _checkReferences(realm, occupant, propertyMap);
 
   // Resolve proprerties
   occupant.properties?.forEach((property) => {
@@ -296,6 +328,7 @@ export async function update(req, res) {
   );
 
   const propertyMap = await _buildPropertyMap(realm);
+  await _checkReferences(realm, newOccupant, propertyMap, originalOccupant);
 
   newOccupant.properties = newOccupant.properties.map((rentedProperty) => {
     // Merge properties from originalOccupant to newOccupant
@@ -348,15 +381,15 @@ export async function update(req, res) {
       throw new ServiceError(e, 409);
     }
   } else {
-    const paidRents =
-      newOccupant.rents?.some(
-        (rent) =>
-          (rent.payments &&
-            rent.payments.some((payment) => payment.amount > 0)) ||
-          rent.discounts.some((discount) => discount.origin === 'settlement')
-      ) || [];
+    // dropping the rents would erase the payments already recorded: check
+    // the stored rents (the request carries none)
+    const hasPaidRents = originalOccupant.rents?.some(
+      (rent) =>
+        rent.payments?.some((payment) => payment.amount > 0) ||
+        rent.discounts?.some((discount) => discount.origin === 'settlement')
+    );
 
-    if (paidRents.length) {
+    if (hasPaidRents) {
       throw new ServiceError(
         'impossible to update tenant some rents have been paid',
         409
@@ -370,7 +403,8 @@ export async function update(req, res) {
       realmId: realm._id,
       _id: occupantId
     },
-    newOccupant
+    // a realmId in the body would move the tenant to another organization
+    { ...newOccupant, realmId: realm._id }
   );
 
   const newOccupants = await _fetchTenants(req.realm._id, newOccupant._id);
@@ -465,7 +499,10 @@ export async function all(req, res) {
 export async function one(req, res) {
   const occupantId = req.params.id;
   const tenants = await _fetchTenants(req.realm._id, occupantId);
-  res.json(FD.toOccupantData(tenants.length ? tenants[0] : null));
+  if (!tenants.length) {
+    throw new ServiceError('tenant not found', 404);
+  }
+  res.json(FD.toOccupantData(tenants[0]));
 }
 
 export async function overview(req, res) {

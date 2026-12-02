@@ -1,4 +1,3 @@
-/* eslint-env node */
 /*
  * Seed a clean, "particulier" (individual French landlord) demo dataset.
  *

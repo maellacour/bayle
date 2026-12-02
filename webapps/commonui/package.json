@@ -1,27 +1,18 @@
 {
   "name": "@bayle/commonui",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Common modules required for the MicroRealEstate application'",
   "author": "Mael Lacour",
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "moment": "2.29.4",
-    "next": "14.2.26"
+    "moment": "2.29.4"
   },
   "scripts": {
     "lint": "eslint .",
     "format": "prettier --write '**/*.{js,jsx,ts,tsx,json,css}'"
   },
   "devDependencies": {
-    "@babel/core": "7.21.3",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-plugin-import": "2.29.1",
-    "eslint-plugin-react": "7.33.2",
-    "eslint-plugin-react-hooks": "4.6.0",
-    "next-translate-plugin": "2.6.2",
-    "prop-types": "15.8.1",
-    "require-from-string": "2.0.2"
+    "eslint": "10.14.0"
   }
 }

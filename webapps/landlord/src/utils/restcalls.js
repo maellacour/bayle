@@ -10,24 +10,42 @@ export const QueryKeys = {
   LEASES: 'leases'
 };
 
-export async function fetchDashboard(store) {
-  const response = await store.dashboard.fetch();
+// The stores catch their own request errors and answer { status } (or a bare
+// status) instead of throwing: react-query would then record a failed request
+// as a success with undefined data. Throw instead, keeping the HTTP status.
+function unwrap(response) {
+  if (response?.status !== 200) {
+    const status = typeof response === 'number' ? response : response?.status;
+    const error = new Error(`request failed with status ${status}`);
+    error.status = status;
+    throw error;
+  }
   return response.data;
+}
+
+// Retry server and network errors, not client errors (4xx): a missing or
+// forbidden resource will not appear by asking again.
+export function shouldRetryQuery(failureCount, error) {
+  if (error?.status >= 400 && error?.status < 500) {
+    return false;
+  }
+  return failureCount < 3;
+}
+
+export async function fetchDashboard(store) {
+  return unwrap(await store.dashboard.fetch());
 }
 
 export async function fetchOrganizations(store) {
-  const response = await store.organization.fetch();
-  return response.data;
+  return unwrap(await store.organization.fetch());
 }
 
 export async function createOrganization({ store, organization }) {
-  const response = await store.organization.create(organization);
-  return response.data;
+  return unwrap(await store.organization.create(organization));
 }
 
 export async function updateOrganization({ store, organization }) {
-  const response = await store.organization.update(organization);
-  return response.data;
+  return unwrap(await store.organization.update(organization));
 }
 
 export async function createAppCredentials({ organization, expiryDate }) {
@@ -39,13 +57,11 @@ export async function createAppCredentials({ organization, expiryDate }) {
 }
 
 export async function fetchProperties(store) {
-  const response = await store.property.fetch();
-  return response.data;
+  return unwrap(await store.property.fetch());
 }
 
 export async function fetchTenants(store) {
-  const response = await store.tenant.fetch();
-  return response.data;
+  return unwrap(await store.tenant.fetch());
 }
 
 export async function fetchRents(store, yearMonth) {
@@ -60,16 +76,13 @@ export async function fetchRents(store, yearMonth) {
 
   store.rent.setPeriod(period);
 
-  const response = await store.rent.fetch();
-  return response.data;
+  return unwrap(await store.rent.fetch());
 }
 
 export async function fetchLeases(store) {
-  const response = await store.lease.fetch();
-  return response.data;
+  return unwrap(await store.lease.fetch());
 }
 
 export async function updateLease({ store, lease }) {
-  const response = await store.lease.update(lease);
-  return response.data;
+  return unwrap(await store.lease.update(lease));
 }

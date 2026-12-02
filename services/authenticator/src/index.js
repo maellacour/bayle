@@ -4,6 +4,9 @@ import routes from './routes/index.js';
 Main();
 
 async function onStartUp(express) {
+  // the gateway appends the client IP to X-Forwarded-For (xfwd): trust that
+  // single hop so req.ip - used by the auth rate limiter - is the client
+  express.set('trust proxy', 1);
   express.use(routes());
 }
 

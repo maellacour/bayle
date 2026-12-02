@@ -1,6 +1,5 @@
-/* eslint-env node, mocha */
-import { jest } from '@jest/globals';
 import mongoose from 'mongoose';
+import { vi } from 'vitest';
 
 // Import the real Mongoose collections directly (bypassing
 // @bayle/common's main entry point, which pulls in
@@ -19,13 +18,13 @@ const Collections = await import(
 // passed and the (unreachable) database was actually contacted.
 mongoose.set('bufferCommands', false);
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -40,9 +39,9 @@ jest.unstable_mockModule('@bayle/common', () => ({
   ServiceError: class ServiceError extends Error {}
 }));
 
-jest.unstable_mockModule('axios', () => ({
+vi.doMock('axios', () => ({
   default: {
-    get: jest.fn().mockRejectedValue(new Error('unreachable in test'))
+    get: vi.fn().mockRejectedValue(new Error('unreachable in test'))
   }
 }));
 
@@ -95,12 +94,12 @@ describe('rentmanager payment persistence', () => {
   const term = '2024120100';
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('does not throw a CastError when recording a payment against demo-shaped embedded properties', async () => {
     const fixture = buildTenantFixture();
-    jest
+    vi
       .spyOn(Collections.Tenant, 'findOne')
       .mockReturnValue({ lean: () => Promise.resolve(fixture) });
 
@@ -110,7 +109,7 @@ describe('rentmanager payment persistence', () => {
       headers: {},
       body: { _id: fixture._id, payments: [{ amount: 5000, type: 'cheque' }] }
     };
-    const res = { json: jest.fn() };
+    const res = { json: vi.fn() };
 
     let caughtError;
     try {
@@ -132,7 +131,7 @@ describe('rentmanager payment persistence', () => {
       Collections.Tenant.findOneAndUpdate(
         { _id: fixture._id, realmId: fixture.realmId },
         fixture,
-        { new: true }
+        { returnDocument: 'after' }
       ).lean()
     ).rejects.toBeInstanceOf(mongoose.Error.CastError);
   });

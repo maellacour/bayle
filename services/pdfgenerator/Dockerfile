@@ -1,4 +1,4 @@
-FROM node:20.17-alpine3.20 AS base
+FROM node:24-alpine3.22 AS base
 
 FROM base AS build
 RUN apk --no-cache add build-base python3
@@ -7,7 +7,6 @@ WORKDIR /usr/app
 COPY package.json .
 COPY .yarnrc.yml .
 COPY yarn.lock .
-COPY .yarn/plugins .yarn/plugins
 COPY .yarn/releases .yarn/releases
 COPY types types
 COPY services/common services/common
@@ -22,7 +21,6 @@ WORKDIR /usr/app
 COPY --from=build /usr/app/package.json .
 COPY --from=build /usr/app/.yarnrc.yml .
 COPY --from=build /usr/app/yarn.lock .
-COPY --from=build /usr/app/.yarn/plugins .yarn/plugins
 COPY --from=build /usr/app/.yarn/releases .yarn/releases
 COPY --from=build /usr/app/types/package.json types/package.json
 COPY --from=build /usr/app/services/common/package.json ./services/common/package.json

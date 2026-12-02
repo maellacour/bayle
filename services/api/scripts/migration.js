@@ -1,5 +1,6 @@
 import {
   Collections,
+  Crypto,
   EnvironmentConfig,
   logger,
   MongoClient
@@ -172,6 +173,68 @@ async function backfillTenantFrequency() {
   logger.info(`backfilled frequency on ${modifiedCount} tenant records`);
 }
 
+async function backfillEmailRealm() {
+  // The email send log predates its realmId field: backfill it from the
+  // tenant the email was sent about (recordId holds the tenant id).
+  const tenants = await Collections.Tenant.find({}, { realmId: 1 }).lean();
+  const tenantIdsByRealm = tenants.reduce((acc, tenant) => {
+    if (!tenant.realmId) {
+      return acc;
+    }
+    const realmId = String(tenant.realmId);
+    if (!acc[realmId]) {
+      acc[realmId] = [];
+    }
+    acc[realmId].push(String(tenant._id));
+    return acc;
+  }, {});
+
+  let modifiedCount = 0;
+  for (const [realmId, tenantIds] of Object.entries(tenantIdsByRealm)) {
+    const result = await Collections.Email.collection.updateMany(
+      { recordId: { $in: tenantIds }, realmId: { $exists: false } },
+      { $set: { realmId } }
+    );
+    modifiedCount += result.modifiedCount;
+  }
+  logger.info(`backfilled realmId on ${modifiedCount} email records`);
+}
+
+const ENCRYPTED_THIRD_PARTY_FIELDS = [
+  ['gmail', 'appPassword'],
+  ['smtp', 'password'],
+  ['mailgun', 'apiKey'],
+  ['b2', 'keyId'],
+  ['b2', 'applicationKey']
+];
+
+async function reencryptThirdPartySecrets() {
+  // Secrets encrypted before the v2 cipher used aes-256-cbc with a static
+  // IV. Re-encrypt them with the current aes-256-gcm/random-IV cipher
+  // (v2-prefixed values are already current).
+  const landlords = await Collections.Realm.find({});
+  let updatedCount = 0;
+  for (const landlord of landlords) {
+    let updated = false;
+    for (const [thirdParty, field] of ENCRYPTED_THIRD_PARTY_FIELDS) {
+      const value = landlord.thirdParties?.[thirdParty]?.[field];
+      if (value && !value.startsWith('v2:')) {
+        landlord.thirdParties[thirdParty][field] = Crypto.encrypt(
+          Crypto.decrypt(value)
+        );
+        updated = true;
+      }
+    }
+    if (updated) {
+      await landlord.save();
+      updatedCount++;
+    }
+  }
+  logger.info(
+    `re-encrypted the third-party secrets of ${updatedCount} realm records`
+  );
+}
+
 export default async function migratedb() {
   let failure = false;
   let db;
@@ -190,6 +253,8 @@ export default async function migratedb() {
     await updateThirdPartyConfiguration();
     await renameTenantContactName();
     await backfillTenantFrequency();
+    await backfillEmailRealm();
+    await reencryptThirdPartySecrets();
     logger.info('Migration done');
   } catch (error) {
     logger.error(String(error));

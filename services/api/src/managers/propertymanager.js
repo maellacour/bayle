@@ -1,5 +1,5 @@
 import * as FD from './frontdata.js';
-import { Collections } from '@bayle/common';
+import { Collections, ServiceError } from '@bayle/common';
 
 async function _toPropertiesData(realm, inputProperties) {
   const allTenants = await Collections.Tenant.find({
@@ -48,9 +48,13 @@ export async function update(req, res) {
       realmId: realm._id,
       _id: property._id
     },
-    property,
-    { new: true }
+    // a realmId in the body would move the property to another organization
+    { ...property, realmId: realm._id },
+    { returnDocument: 'after' }
   ).lean();
+  if (!dbProperty) {
+    throw new ServiceError('property not found', 404);
+  }
 
   const properties = await _toPropertiesData(realm, [dbProperty]);
   return res.json(properties[0]);
@@ -91,6 +95,9 @@ export async function one(req, res) {
     _id: tenantId,
     realmId: realm._id
   }).lean();
+  if (!dbProperty) {
+    throw new ServiceError('property not found', 404);
+  }
 
   const properties = await _toPropertiesData(realm, [dbProperty]);
   return res.json(properties[0]);

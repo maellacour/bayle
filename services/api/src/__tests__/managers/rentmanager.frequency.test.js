@@ -1,5 +1,4 @@
-/* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 // Import the real Mongoose collections directly (bypassing
 // @bayle/common's main entry point, which pulls in
@@ -8,13 +7,13 @@ const Collections = await import(
   '@bayle/common/dist/collections/index.js'
 );
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -29,9 +28,9 @@ jest.unstable_mockModule('@bayle/common', () => ({
   ServiceError: class ServiceError extends Error {}
 }));
 
-jest.unstable_mockModule('axios', () => ({
+vi.doMock('axios', () => ({
   default: {
-    get: jest.fn().mockRejectedValue(new Error('unreachable in test'))
+    get: vi.fn().mockRejectedValue(new Error('unreachable in test'))
   }
 }));
 
@@ -95,16 +94,16 @@ async function payTerm(tenant) {
   let persistedTerms;
   let paidTerms;
 
-  jest
+  vi
     .spyOn(Collections.Tenant, 'find')
     .mockReturnValue({ populate: () => ({ lean: () => Promise.resolve([]) }) });
 
-  jest.spyOn(Collections.Tenant, 'findOne').mockImplementation(() => ({
+  vi.spyOn(Collections.Tenant, 'findOne').mockImplementation(() => ({
     lean: () =>
       Promise.resolve(savedRents ? { ...tenant, rents: savedRents } : tenant)
   }));
 
-  jest
+  vi
     .spyOn(Collections.Tenant, 'updateOne')
     .mockImplementation((_, update) => {
       savedRents = update.$set.rents;
@@ -115,7 +114,7 @@ async function payTerm(tenant) {
       return Promise.resolve({ modifiedCount: 1 });
     });
 
-  const res = { json: jest.fn() };
+  const res = { json: vi.fn() };
   let error;
   try {
     await RentManager.updateByTerm(
@@ -144,7 +143,7 @@ async function payTerm(tenant) {
 
 describe('rentmanager - recording a payment on a non-monthly contract', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('leaves a daily schedule intact', async () => {

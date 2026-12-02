@@ -37,9 +37,14 @@ async function fetchData(store, router) {
     store.colocation.fetch()
   ]);
 
-  store.tenant.setSelected(
-    store.tenant.items.find(({ _id }) => _id === router.query.id)
-  );
+  const tenant = store.tenant.items.find(({ _id }) => _id === router.query.id);
+  if (!tenant) {
+    // deleted, or a stale link: back to the list (an undefined selection
+    // crashed the page)
+    await router.replace(`/${store.organization.selected.name}/tenants`);
+    return results;
+  }
+  store.tenant.setSelected(tenant);
 
   return results;
 }

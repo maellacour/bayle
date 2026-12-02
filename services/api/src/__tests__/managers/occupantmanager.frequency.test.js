@@ -1,5 +1,4 @@
-/* eslint-env node, mocha */
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const REALM_ID = 'realm-1';
 const PROPERTY_ID = 'prop-1';
@@ -15,12 +14,19 @@ let leaseFindOneCalls;
 const lean = (data) => ({ lean: () => Promise.resolve(data) });
 
 const Collections = {
-  ObjectId: (id) => id,
+  // a class, as in Mongoose: calling it without new throws
+  ObjectId: class {
+    constructor(id) {
+      this.id = id;
+    }
+  },
   Property: {
     find: () =>
       lean([{ _id: PROPERTY_ID, name: 'Studio', type: 'apartment', price: 50 }])
   },
   Lease: {
+    // the tenant's lease belongs to the organization
+    exists: () => Promise.resolve({ _id: LEASE_ID }),
     findOne: (filter) => {
       leaseFindOneCalls.push(filter);
       return lean(dbLease);
@@ -41,13 +47,13 @@ const Collections = {
   }
 };
 
-jest.unstable_mockModule('@bayle/common', () => ({
+vi.doMock('@bayle/common', () => ({
   Collections,
   logger: {
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn()
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
   },
   Service: {
     getInstance: () => ({
@@ -62,12 +68,12 @@ jest.unstable_mockModule('@bayle/common', () => ({
   }
 }));
 
-jest.unstable_mockModule('axios', () => ({
-  default: { get: jest.fn(), delete: jest.fn() }
+vi.doMock('axios', () => ({
+  default: { get: vi.fn(), delete: vi.fn() }
 }));
 
 // Keep the assertions on what reaches the database, not on the view model.
-jest.unstable_mockModule('../../managers/frontdata.js', () => ({
+vi.doMock('../../managers/frontdata.js', () => ({
   toOccupantData: (occupant) => occupant
 }));
 
@@ -138,7 +144,7 @@ function dailyOriginalTenant(frequency) {
 }
 
 const call = async (handler, body) => {
-  const res = { json: jest.fn() };
+  const res = { json: vi.fn() };
   await handler(
     { realm: { _id: REALM_ID }, params: { id: TENANT_ID }, body },
     res

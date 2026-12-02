@@ -1,11 +1,10 @@
-FROM node:20-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 
 FROM base AS deps
 WORKDIR /usr/app
 COPY package.json .
 COPY .yarnrc.yml .
 COPY yarn.lock .
-COPY .yarn/plugins .yarn/plugins
 COPY .yarn/releases .yarn/releases
 COPY webapps/commonui/package.json webapps/commonui/package.json
 COPY webapps/landlord/package.json webapps/landlord/package.json

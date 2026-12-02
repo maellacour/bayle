@@ -5,10 +5,12 @@ import {
   Service,
   ServiceError
 } from '@bayle/common';
+import { authRateLimiter } from '../ratelimiter.js';
 import axios from 'axios';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import express from 'express';
+import { isStrongPassword } from '../password.js';
 import jwt from 'jsonwebtoken';
 import locale from 'locale';
 
@@ -23,8 +25,10 @@ const _generateTokens = async (dbAccount) => {
     expiresIn: '30s'
   });
 
-  // save tokens
-  await Service.getInstance().redisClient.set(refreshToken, accessToken);
+  // save tokens, expiring with the refresh token's own lifetime
+  await Service.getInstance().redisClient.set(refreshToken, accessToken, {
+    EX: PRODUCTION ? 600 : 12 * 60 * 60
+  });
 
   return {
     refreshToken,
@@ -180,7 +184,7 @@ const _userSignIn = Middlewares.asyncWrapper(async (req, res) => {
   const { refreshToken, accessToken } = await _generateTokens(account);
 
   logger.debug(
-    `create a new refresh token ${refreshToken} for domain ${req.hostname}`
+    `create a new refresh token for ${account.email} on domain ${req.hostname}`
   );
   res.cookie('refreshToken', refreshToken, TOKEN_COOKIE_ATTRIBUTES);
   res.json({
@@ -207,6 +211,7 @@ export default function () {
   if (SIGNUP) {
     landlordRouter.post(
       '/signup',
+      authRateLimiter,
       Middlewares.asyncWrapper(async (req, res) => {
         const { firstname, lastname, email, password } = req.body;
         if (
@@ -215,6 +220,9 @@ export default function () {
             .some((el) => !!el === false)
         ) {
           throw new ServiceError('missing fields', 422);
+        }
+        if (!isStrongPassword(password)) {
+          throw new ServiceError('weak password', 400);
         }
         const existingAccount = await Collections.Account.findOne({
           email: email.toLowerCase()
@@ -236,6 +244,7 @@ export default function () {
 
   landlordRouter.post(
     '/signin',
+    authRateLimiter,
     Middlewares.asyncWrapper(async (req, res) => {
       if (!req.body.email && !req.body.clientId) {
         throw new ServiceError('missing fields', 422);
@@ -300,7 +309,7 @@ export default function () {
     '/refreshtoken',
     Middlewares.asyncWrapper(async (req, res) => {
       const oldRefreshToken = req.cookies.refreshToken;
-      logger.debug(`give a new refresh token for ${oldRefreshToken}`);
+      logger.debug('refresh token rotation requested');
       if (!oldRefreshToken) {
         logger.debug('missing refresh token');
         throw new ServiceError('invalid credentials', 403);
@@ -324,7 +333,7 @@ export default function () {
     '/signout',
     Middlewares.asyncWrapper(async (req, res) => {
       const refreshToken = req.cookies.refreshToken;
-      logger.debug(`remove the refresh token: ${refreshToken}`);
+      logger.debug('remove the refresh token');
       if (!refreshToken) {
         return res.sendStatus(202);
       }
@@ -337,6 +346,7 @@ export default function () {
 
   landlordRouter.post(
     '/forgotpassword',
+    authRateLimiter,
     Middlewares.asyncWrapper(async (req, res) => {
       const { email } = req.body;
       if (!email) {
@@ -352,7 +362,9 @@ export default function () {
         const token = jwt.sign({ email }, RESET_TOKEN_SECRET, {
           expiresIn: '1h'
         });
-        await Service.getInstance().redisClient.set(token, email);
+        await Service.getInstance().redisClient.set(token, email, {
+          EX: 60 * 60
+        });
 
         // send email
         await axios.post(
@@ -377,6 +389,7 @@ export default function () {
 
   landlordRouter.patch(
     '/resetpassword',
+    authRateLimiter,
     Middlewares.asyncWrapper(async (req, res) => {
       const { resetToken, password } = req.body;
       if (
@@ -385,6 +398,12 @@ export default function () {
           .some((el) => !!el === false)
       ) {
         throw new ServiceError('missing fields', 422);
+      }
+
+      // checked before the reset token is consumed: a rejected password must
+      // not burn the reset link
+      if (!isStrongPassword(password)) {
+        throw new ServiceError('weak password', 400);
       }
 
       const email = await Service.getInstance().redisClient.get(resetToken);

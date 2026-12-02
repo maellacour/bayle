@@ -29,13 +29,12 @@ const ExpenseSchema = new mongoose.Schema<CollectionTypes.Expense>({
   updatedDate: Date
 });
 
-ExpenseSchema.pre('save', function (next) {
+ExpenseSchema.pre('save', function () {
   const now = new Date();
   if (!this.createdDate) {
     this.createdDate = now;
   }
   this.updatedDate = now;
-  next();
 });
 
 export default mongoose.model<CollectionTypes.Expense>(

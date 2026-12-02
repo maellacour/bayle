@@ -1,5 +1,4 @@
 import * as Express from 'express';
-import * as JWT from 'jsonwebtoken';
 import {
   ApplicationServicePrincipal,
   CollectionTypes,
@@ -11,7 +10,11 @@ import {
   ServiceResponse,
   UserServicePrincipal
 } from '@bayle/types';
+// default import: Node only detects the first key of jsonwebtoken's CommonJS
+// exports, so a namespace import has no `verify` since 9.0.3
+import JWT, { type JwtPayload } from 'jsonwebtoken';
 import logger from './logger.js';
+import mongoose from 'mongoose';
 import Realm from '../collections/realm.js';
 import ServiceError from './serviceerror.js';
 
@@ -88,10 +91,7 @@ export function needAccessToken(
     }
 
     try {
-      const decoded = JWT.verify(
-        accessToken,
-        accessTokenSecret
-      ) as JWT.JwtPayload;
+      const decoded = JWT.verify(accessToken, accessTokenSecret) as JwtPayload;
       if (decoded.account) {
         const user: UserServicePrincipal = {
           type: 'user',
@@ -127,7 +127,7 @@ export function needAccessToken(
 }
 
 export function checkOrganization() {
-  return async (
+  const handler = async (
     request: Express.Request,
     response: Express.Response,
     next: Express.NextFunction
@@ -205,6 +205,12 @@ export function checkOrganization() {
       return res.sendStatus(404);
     }
 
+    // a malformed id names no organization (and makes the query throw)
+    if (!mongoose.isObjectIdOrHexString(organizationId)) {
+      logger.warn('invalid organizationId passed in request');
+      return res.sendStatus(404);
+    }
+
     // add organization in request object
     req.realm = (
       await Realm.findOne<MongooseDocument<CollectionTypes.Realm>>({
@@ -249,6 +255,11 @@ export function checkOrganization() {
 
     next();
   };
+
+  // wrapped: Express 4 ignores a rejected middleware promise, and Node then
+  // exits on the unhandled rejection (one failed realm query took the whole
+  // service down)
+  return asyncWrapper(handler);
 }
 
 export function onlyRoles(roles: [ConnectionRole, ...ConnectionRole[]]) {

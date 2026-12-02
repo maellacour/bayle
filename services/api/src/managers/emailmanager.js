@@ -38,7 +38,7 @@ async function _sendEmail(req, message) {
     logger.error(`POST ${EMAILER_URL} failed`);
     logger.error(`data sent: ${JSON.stringify(postData)}`);
     logger.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new Error(errorMessage, { cause: error });
   }
 }
 

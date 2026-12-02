@@ -92,17 +92,26 @@ describe('Create/delete resources', () => {
     cy.navAppMenu('tenants');
     cy.searchResource(tenants[0].name);
     cy.openResource(tenants[0].name);
-    cy.removeResource();
-    // the list the app lands on after a deletion can render blank when the
-    // refetch races the navigation: a reload settles it before asserting
-    cy.reload();
+    cy.url().then((tenantUrl) => {
+      cy.removeResource();
+      // the app goes back to the list once the tenant is deleted
+      cy.location('pathname').should('match', /\/tenants$/);
+      // and a stale link to the deleted tenant leads there too (the page
+      // used to crash)
+      cy.visit(tenantUrl);
+      cy.location('pathname').should('match', /\/tenants$/);
+    });
     cy.contains(i18n.getFixedT('fr-FR')('No tenants found'));
 
     cy.navAppMenu('properties');
     cy.searchResource(properties[0].name);
     cy.openResource(properties[0].name);
-    cy.removeResource();
-    cy.reload();
+    cy.url().then((propertyUrl) => {
+      cy.removeResource();
+      cy.location('pathname').should('match', /\/properties$/);
+      cy.visit(propertyUrl);
+      cy.location('pathname').should('match', /\/properties$/);
+    });
     cy.contains(i18n.getFixedT('fr-FR')('No properties found'));
 
     cy.navOrgMenu('contracts');

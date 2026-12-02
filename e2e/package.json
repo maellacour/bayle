@@ -1,6 +1,6 @@
 {
   "name": "@bayle/e2e",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "MicroRealEstate e2e tests",
   "private": true,
   "scripts": {
@@ -16,10 +16,8 @@
     "cypress": "14.4.1",
     "dotenv": "16.0.1",
     "dotenv-expand": "8.0.3",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-plugin-cypress": "2.15.1",
-    "eslint-plugin-import": "2.29.1",
+    "eslint": "10.14.0",
+    "eslint-plugin-cypress": "7.0.4",
     "i18next": "21.8.14",
     "moment": "2.29.4"
   }

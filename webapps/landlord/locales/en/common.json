@@ -589,5 +589,6 @@
   "Fixed": "Fixed",
   "Removed": "Removed",
   "Security": "Security",
-  "Deprecated": "Deprecated"
+  "Deprecated": "Deprecated",
+  "Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit": "Use at least 8 characters, with an uppercase letter, a lowercase letter and a digit"
 }

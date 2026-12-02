@@ -10,7 +10,7 @@ export async function fetchOneTenant(tenantId: string): Promise<Lease | null> {
   if (getServerEnv('DEMO_MODE') === 'true') {
     data = Mocks.getOneTenant;
   } else {
-    const response = await getApiFetcher().get<TenantAPI.GetOneTenant.Response>(
+    const response = await (await getApiFetcher()).get<TenantAPI.GetOneTenant.Response>(
       `/tenantapi/tenant/${tenantId}`
     );
     data = response.data;
@@ -45,7 +45,7 @@ export async function fetchTenantRegularizations(
   if (getServerEnv('DEMO_MODE') === 'true') {
     return [];
   }
-  const response = await getApiFetcher().get<{
+  const response = await (await getApiFetcher()).get<{
     results?: SharedChargeRegularization[];
     error?: string;
   }>(`/tenantapi/tenant/${tenantId}/regularizations`);
@@ -65,7 +65,7 @@ export async function fetchAllTenants(): Promise<Lease[]> {
     data = Mocks.getAllTenants;
   } else {
     const response =
-      await getApiFetcher().get<TenantAPI.GetAllTenants.Response>(
+      await (await getApiFetcher()).get<TenantAPI.GetAllTenants.Response>(
         `/tenantapi/tenants`
       );
     data = response.data;
